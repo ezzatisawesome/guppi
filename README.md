@@ -10,11 +10,14 @@ analyzers, DAQs and more.
 ## Install
 
 On the machine wired to your instruments (a Raspberry Pi, any Debian/Ubuntu box,
-or Windows):
+a Mac with Apple Silicon, or Windows):
 
 ```
 # Linux
 curl -fsSL https://github.com/ezzatisawesome/guppi/releases/latest/download/install.sh | sudo bash
+
+# Mac (Apple Silicon; no sudo)
+curl -fsSL https://github.com/ezzatisawesome/guppi/releases/latest/download/install-mac.sh | bash
 
 # Windows (PowerShell)
 irm https://github.com/ezzatisawesome/guppi/releases/latest/download/install.ps1 | iex
@@ -26,8 +29,8 @@ Then start it and open the address it prints:
 guppi up
 ```
 
-Runs on 64-bit Raspberry Pi OS, Debian 11+ or Ubuntu 20.04+ (2 GB RAM), and
-Windows 10 1803+. Anyone on your network can open the dashboard, so keep it on
+Runs on 64-bit Raspberry Pi OS, Debian 11+ or Ubuntu 20.04+ (2 GB RAM), macOS
+12+ on Apple Silicon and Windows 10 1803+. Anyone on your network can open the dashboard, so keep it on
 a network you trust. On Windows, [Getting started](docs/getting-started.md#on-windows)
 covers what differs: ports, the firewall prompt and uninstalling.
 

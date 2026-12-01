@@ -300,23 +300,50 @@ broken shape stops a write. `--no-lint` leaves the design rules out of either. T
 (`dashboard.schema.json`, `data-view.schema.json`) and served by the hub at
 `/schemas/dashboard` and `/schemas/data-view`.
 
-## Agents and keys
+## AI apps
 
-`guppi keys` makes API keys for coding agents, scripts and apps:
+AI apps with a terminal (Claude Code, Codex, Gemini CLI, Cursor) use this CLI
+as you: nothing to set up beyond `guppi login`. Codex's sandbox blocks the
+network, so approve its first `guppi` call outside the sandbox, or set
+`network_access = true` under `[sandbox_workspace_write]` in
+`~/.codex/config.toml`. A `guppi` an AI app runs says so (another app: set
+`GUPPI_AGENT=<its name>`), and the bench holds it to the AI rules below.
+
+ChatGPT, claude.ai and Claude Desktop use the hosted connector: add
+`https://mcp.guppidev.com/mcp` as a custom connector, sign in to Guppi, and
+pick what the app may do, on which bench and for how long (at most 90 days).
+The app gets a Guppi key holding exactly that, listed with your other keys.
+It asks you before any tool that moves hardware.
+
+An app approved to run tests or touch instruments also needs the bench's own
+yes: `guppi control allow --agents` on the bench box (`deny --agents` takes it
+back). Turning things off and stopping a test always
+work, and an app on a key never sends raw SCPI or clears or disarms the safety
+limits. An AI app in your own terminal is you at work: nothing is blocked, and
+what it does is labeled as an AI's.
+
+## Keys
+
+Every key that can act as your account is listed in one place, in Settings ›
+Keys & AI apps and here: AI apps' (made when you approve one), bench boxes'
+(made when you link one) and the ones you make for scripts.
 
 ```
-guppi keys create --name claude-code --scope read,write [--rig R | --org O]
-guppi keys ls
-guppi keys revoke <id>
+guppi keys ls                       every key: kind, scopes, bench, end date, last use
+guppi keys activity <id>            what a key changed or commanded, and how it went
+guppi keys delete <id>              end it now (an AI app is disconnected)
+guppi keys create --name ci --scope read,write [--rig R | --org O] [--days N]
 ```
 
-A key acts as your account, limited to its scopes: `read` (catalog, signals,
-history, runs, workspace files) and `write` (create, change and delete
-dashboards and data views, nothing else in the workspace). Keys can't run
-tests, write test scripts, send instrument commands, manage keys, or reach
-account and org administration. A key pinned to a rig or org stays there. The token prints once; use it as
-`GUPPI_TOKEN` or `--token`. Keys work on a local bench too, where they keep
-their limits even though the bench itself needs no login.
+A key you make acts as your account, limited to `read` (catalog, signals,
+history, runs, workspace files) or `read,write` (also create, change and
+delete dashboards, data views, docs and folders), and lasts `--days` (default
+30, at most 90). Running tests or touching instruments is only ever an AI
+app's, approved by you when you connect it. Keys never send raw SCPI, manage
+keys, or reach account and org administration. A key pinned to a rig
+or org stays there. The token prints once; use it as `GUPPI_TOKEN` or
+`--token`. Keys work on a local bench too, where they keep their limits even
+though the bench itself needs no login.
 
 Scripts and coding agents:
 

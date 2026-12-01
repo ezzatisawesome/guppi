@@ -185,6 +185,16 @@ Get-NetTCPConnection -State Listen -LocalPort 8000 | % { Get-Process -Id $_.Owni
 Port 8080 is often taken by another program on a Windows PC. If you can't stop
 it, move the rack: `setx RACK_PORT 8081`, then open a new terminal.
 
+On a Mac: `lsof -nP -iTCP:8000 -sTCP:LISTEN`.
+
+## On a Mac
+
+- **No LAN instruments found:** allow the app you ran `guppi up` from in
+  System Settings ▸ Privacy & Security ▸ Local Network, then restart the bench.
+- **`guppi up` was force-quit:** the rack stops on its own and lets your
+  instruments go. If the next `guppi up` says ports are in use, run
+  `pkill -f guppi_cli.hub` first.
+
 ## Starting over
 
 ```

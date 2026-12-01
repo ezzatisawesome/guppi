@@ -133,6 +133,23 @@ What differs from Linux:
   rack gets the stop request and releases your instruments, within the 5
   seconds Windows gives a closing window.
 
+### On a Mac
+
+Apple Silicon, macOS 12 or later. In Terminal, with no sudo:
+
+```
+curl -fsSL https://github.com/ezzatisawesome/guppi/releases/latest/download/install-mac.sh | bash
+```
+
+It installs the hub and the rack for your user in `~/Library/Guppi`. Start
+with `~/Library/Guppi/bin/guppi up` (plain `guppi up` in new windows), open
+`http://localhost:8000`, stop with Ctrl-C. `guppi update` upgrades; `guppi
+uninstall` keeps your data unless `GUPPI_PURGE_DATA=1`. Only this Mac can open
+the dashboard until you re-run the installer with `bash -s -- --network`
+(`--local-only` undoes it). On macOS 15+, allow Local Network access when
+asked, or LAN instruments aren't found. The Mac doesn't idle to sleep while the
+bench runs; closing the lid on battery still sleeps it.
+
 ## 3. Run the bench
 
 ```

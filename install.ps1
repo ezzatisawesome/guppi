@@ -707,7 +707,7 @@ if (-not (Test-Path "$RackHome\rig_config.yml") -and (Test-Path "$Rack\rig_confi
 
 # The .cmd shims only point at guppi: how the hub and the rack start (their
 # interpreter, folder and defaults) is written once, in the CLI
-# (guppi_cli/host/install.py windows_launch), which `guppi up` uses too. A
+# (guppi_cli/host/install.py bench_launch), which `guppi up` uses too. A
 # relative path (%~dp0), so a non-ASCII user name isn't garbled by cmd.exe's
 # code page; `guppi` is guppi.exe, or the guppi.cmd fallback below.
 foreach ($svc in 'guppi-hub', 'guppi-rack') {

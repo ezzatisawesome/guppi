@@ -162,6 +162,23 @@ if [ "${1:-}" = cli ]; then
   exit 0
 fi
 
+# A Mac bench installs per user with install-mac.sh (this release's, checked
+# against its SHA256SUMS), never as root.
+if [ "$(uname -s)" = Darwin ]; then
+GUPPI_REF="${GUPPI_REF:-}"   # pinned per release, like the line further down
+  [ "$(id -u)" -ne 0 ] || fail "On a Mac, install without sudo:
+  curl -fsSL https://github.com/ezzatisawesome/guppi/releases/latest/download/install-mac.sh | bash"
+  __tmp=$(mktemp -d "${TMPDIR:-/tmp}/guppi-mac.XXXXXX"); trap 'rm -rf "$__tmp"' EXIT
+  __dl="https://github.com/ezzatisawesome/guppi/releases/${GUPPI_REF:+download/$GUPPI_REF}"
+  [ -n "$GUPPI_REF" ] || __dl="${__dl}latest/download"
+  curl -fsSL --retry 3 --connect-timeout 15 -o "$__tmp/install-mac.sh" "$__dl/install-mac.sh" \
+    || fail "Couldn't download install-mac.sh from ${GUPPI_REF:-the latest release}."
+  curl -fsSL --retry 3 --connect-timeout 15 -o "$__tmp/SHA256SUMS" "$__dl/SHA256SUMS" || rm -f "$__tmp/SHA256SUMS"
+  check_sum "$__tmp/install-mac.sh" install-mac.sh "$__tmp/SHA256SUMS"
+  __rc=0; bash "$__tmp/install-mac.sh" "$@" || __rc=$?
+  exit "$__rc"
+fi
+
 [ "$(id -u)" -eq 0 ] || fail "Run as root:  curl ... | sudo bash"
 # `guppi update` hands over secrets in a 0600 file rather than on sudo's
 # command line (readable by every user in /proc/<pid>/cmdline). Take only the
