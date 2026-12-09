@@ -119,7 +119,7 @@
             "id": "psu1-1-si",
             "type": "setpoint",
             "label": "Charge current",
-            "read": "psu1.1.current_limit",
+            "read": "psu1.1.current_setpoint",
             "write": "psu1.1.set_current",
             "variant": "stepper"
           }
@@ -138,14 +138,14 @@
             "id": "eload1-in",
             "type": "toggle",
             "label": "Discharge",
-            "read": "eload1.1.input",
-            "write": "eload1.1.set_input"
+            "read": "eload1.1.output",
+            "write": "eload1.1.set_output"
           },
           {
             "id": "eload1-sc",
             "type": "setpoint",
             "label": "Discharge current",
-            "read": "eload1.1.current_set",
+            "read": "eload1.1.current_setpoint",
             "write": "eload1.1.set_current",
             "variant": "stepper"
           }

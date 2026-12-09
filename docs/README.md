@@ -1,25 +1,30 @@
 # Guppi docs
 
-## Start
+## Get started
 
-- [Getting started](getting-started.md): install, connect instruments, open the dashboard
+- [Getting started](getting-started.md): install, connect instruments, run a test
+- [Install](install.md): every platform, two-machine rigs, updates
 - [How a test runs](how-a-test-runs.md): write, run, watch, read the verdict
 
-## Use it
+## Guides
 
 - [Writing tests](openhtf-authoring-guide.md): OpenHTF scripts, measurements, prompts, safety
-- [Dashboards and data views](dashboards.md): live boards and timeline views
 - [Buttons and sequences](sequences.md): scripted dashboard buttons
-- [Configuring your rig](rig-config.md): `rig_config.yml`, discovery, safety limits
-- [CLI reference](cli.md): every `guppi` command
-- [Uploading data](uploading-data.md): bring in CSVs from other tools
-- [Direct data access](data-access.md): query your data with psql, pandas or Grafana
+- [Dashboards and data views](dashboards.md): live boards, P&ID diagrams, history
+- [Docs](docs-pages.md): test reports with live plots
+- [PCBs](pcb.md): KiCad boards with probe points and live readings
+- [Scripts on the rig](scripts.md): any Python script as a device
+- [Uploading data](uploading-data.md): import CSVs from other tools
+- [Teams and Guppi Cloud](teams-and-cloud.md): organizations, invites, roles, linked rigs
 
-## Extend it
+## Reference
 
-- [Instrument drivers](drivers.md): write one for an instrument Guppi doesn't support
+- [CLI](cli.md): every `guppi` command, including [AI apps](cli.md#ai-apps)
+- [Rig config](rig-config.md): `rig_config.yml`, discovery, safety limits
+- [Instrument drivers](drivers.md): write a driver for a new instrument
+- [Direct data access](data-access.md): query with psql or pandas
 
-## Fix it
+## Help
 
-- [Troubleshooting](troubleshooting.md)
-- [Architecture](architecture.md): how the pieces fit
+- [Troubleshooting](troubleshooting.md): symptoms and fixes
+- [Architecture](architecture.md): how the pieces connect

@@ -1,217 +1,238 @@
 # Troubleshooting
 
-## First moves
+Symptoms and their fixes, grouped by where they show up.
+
+## Start here
 
 ```
-curl http://localhost:8000/health        # is the hub answering?
-systemctl status postgresql              # the one system service
+guppi doctor                             # rig problems, worst first
+curl http://localhost:8000/health        # expect {"status":"ok",...,"postgres":"ok"}
 ```
 
-If the hub isn't answering, look at the terminal you started `guppi hub` in —
-that's where all the server logs are (Guppi runs in the foreground, not as a
-background service).
+Server logs print in the terminal running `guppi up`. The rack also logs to
+`~/.guppi/logs/rack.log` in UTC (set `GUPPI_LOG_FILE` to move it). For every
+SCPI exchange, run `guppi rack --verbose`.
 
-`/health` should return `{"status":"ok","mode":"local","postgres":"ok"}`.
-When filing a bug, include the release version (`cat /etc/guppi/version`) and
-the last screen of `guppi hub` output.
+When you file a bug, include `guppi --version` and the last screen of
+`guppi up`.
 
-## The rack's log
+## Install and update
 
-The rack keeps a durable log at **`~/.guppi/logs/rack.log`** (5 MB, 3 rotations;
-override with `GUPPI_LOG_FILE`). The terminal stays quiet on purpose — it shows
-the self-check and pairing lines, not the play-by-play — so this file is where
-the narrative lives: links opening, devices identifying, instruments dropping
-out and coming back.
+### `Couldn't add the pgdg apt repo`
 
-Every line is stamped in **UTC, to the millisecond**, on the same clock as
-telemetry samples. So a gap in a chart can be looked up directly:
+Your Debian or Ubuntu ships PostgreSQL older than 15. Install PostgreSQL 15 or
+later yourself, then re-run the installer.
 
-```
-tail -f ~/.guppi/logs/rack.log
-grep 'quarantined' ~/.guppi/logs/rack.log       # when did instruments drop out?
-awk '$1 > "2026-10-08T14:30:00"' ~/.guppi/logs/rack.log
-```
+### No network, or GitHub unreachable
 
-Note the times on a dashboard or data view are shown in your browser's local
-zone, while the log is UTC — convert before comparing.
+The installer needs internet once, to reach github.com. Connect and re-run it.
 
-An instrument that goes dark is reported **once**, not once per reading, and
-once more when it comes back. If you want the full play-by-play (every SCPI
-exchange), run `guppi rack --verbose`; that goes to the terminal, not the file,
-because at a real poll rate it is gigabytes a day.
+### Windows install stops at step 4 on a company network
 
-Repetition is bounded for **every** logger, including a driver you wrote
-yourself: the first occurrence is logged in full, repeats inside a minute are
-dropped, and the next one through carries how many were suppressed —
+The installer uses Windows' proxy, PAC scripts included. If that proxy is wrong
+or needs a login, set yours and re-run the installer:
 
 ```
-... TMC4671 poll failed: no data [+412 more in the last 60s]
+$env:HTTPS_PROXY = 'http://proxy.example.com:8080'
 ```
 
-"The same message" means the same logger, level, and wording, with the same
-*identifying* values — a device id, address or command. Measurements don't
-count, so `psu1` at 24.5 Hz and then 25.1 Hz is one line, while `psu1` and
-`psu2` are always two. Suppression tracks the last 512 distinct messages.
+uv must reach github.com, pypi.org and files.pythonhosted.org.
 
-**A traceback does not exempt a line** — only the first occurrence carries its
-traceback, and the repeats are collapsed like any other. (An earlier exemption
-was simply wrong: pyvisa logs a full traceback on *every* connect attempt, so a
-dozen reconnects buried the log in hundreds of lines.) What is never suppressed
-is `CRITICAL`.
+### `No public release found`
 
-## Never run Guppi under sudo
+Check the [releases page](https://github.com/ezzatisawesome/guppi/releases)
+has assets, or pin a release with `GUPPI_REF=v0.1.0`.
 
-If an instrument needs a permission fix, **don't reach for `sudo`** — not on
-`guppi rack`, not on the `guppi` CLI. It appears to work and leaves a mess:
-every instrument ends up root-owned, so the problem returns for the next
-person; the rack runs with privileges it has no use for; and a config saved
-that way becomes root-owned, locking the non-root rack out of its own
-`rig_config.yml`.
+### Windows update stops on a folder in use
 
-The supported fix for USB permissions is to **reinstall the rack**, which
-refreshes the udev rule. Everything the rack genuinely needs elevated — owning
-a USB node, adding an IP alias — it already does through narrow, validated
-helpers installed for exactly that purpose.
+Close the program holding the named folder (Explorer, a terminal, antivirus).
+Then run `guppi update` again.
 
-If you must run the installer with sudo, run it from your own login
-(`sudo guppi update`), never from inside a `sudo -i` root shell: the installer
-reads the invoking user to decide whose `~/.guppi` to set up, and a root shell
-makes it build the install for root.
+### `rest exited — stopped the hub`
 
-## Install failed partway
+Re-run the install command.
 
-The installer is idempotent — fix the cause and re-run it. Common causes:
+### Permission errors, or tempted to use `sudo`
 
-- **`PostgreSQL >= 15 required`** — you're on an older Debian/Ubuntu. The
-  installer adds the pgdg repo automatically; if that failed, add it manually
-  and retry.
-- **No network / GitHub unreachable** — the installer downloads release assets
-  from github.com; it needs internet *once*, at install time. The bench runs
-  offline afterwards.
-- **A company network (Windows), stopped at step 4** — the installer has uv use
-  Windows' certificates and the proxy Windows finds, automatic configuration
-  (a PAC script) included. If uv still can't download, set your proxy before
-  running it, then re-run: `$env:HTTPS_PROXY = 'http://proxy.example.com:8080'`
-  (ask IT for the address). uv also needs to reach github.com (for Python) and
-  pypi.org and files.pythonhosted.org (for packages).
-- **`No public release found`** — you're ahead of us; check the
-  [releases page](https://github.com/ezzatisawesome/guppi/releases) exists and
-  has assets, or pin one with `GUPPI_REF=v0.1.0`.
-- **`rest exited — stopped the hub` (Windows)**: PostgREST, the hub's database
-  API, couldn't start. Up to v0.14.1 the installer left out the PostgreSQL DLL
-  it needs, so this happened on almost every Windows PC. Re-run the install
-  command: the current installer puts the DLL beside PostgREST and checks that
-  it starts.
+Never run `guppi` or `guppi rack` under sudo; it leaves root-owned files.
+Reinstall to fix USB permissions. If an update needs sudo, run
+`sudo guppi update` from your own login, not a `sudo -i` shell.
 
-## Dashboard doesn't load
+## Dashboard
 
-- Is `guppi hub` running? The dashboard only exists while the hub runs — in the
-  terminal you started it in. It does not come back on its own after a reboot or
-  after that terminal closes; start it again with `guppi hub`.
-- Page loads but says API-only / plain 404s: the UI bundle wasn't installed —
-  re-run the installer (it fetches `guppi-ui-local.tar.gz` from the release).
-- Loads but shows no live data: check the `guppi hub` terminal for NATS
-  errors; the browser connects to port **9222** (WebSocket) on the same host —
-  a firewall between you and the Pi must allow 8000, 9222, and 3010.
-- Loads in one browser but not another: some browsers silently upgrade
-  `http://` to `https://` (the hub doesn't serve TLS) — disable
-  "always use secure connections" for this site, and check Shields/VPN/proxy
-  extensions.
+### The page doesn't load
 
-## Rig doesn't appear
+Start the bench with `guppi up`. It doesn't restart after a reboot or when its
+terminal closes.
 
-- Is `guppi rack` actually running on the bench machine, and did it print a
-  scan result? Instruments must be visible to it (USB permissions, Ethernet
-  segment).
-- A USB instrument visible to the OS but missing from the scan can be a
-  permission problem: the rack installer grants serial/USB access via udev
-  rules and applies them to already-attached devices. The rack also tries to
-  re-own a mis-owned node itself at connect time, and says so in the log when
-  that worked — so often there is nothing to do. If it couldn't, the error says
-  "present on the USB bus but access denied". Re-run the installer to refresh
-  the rule, or apply it to what's already attached without replugging:
-  `sudo udevadm trigger --subsystem-match=usb --action=add`. Then restart
-  `guppi rack`. Don't "fix" it by running the rack with sudo (see above).
-- A **networked** instrument that won't appear is usually not a Guppi problem
-  but an addressing one, and "No route to host" means nothing answered ARP on
-  that subnet. The rack says which of three things is wrong — the port has a
-  static IP (pin it with `ethernet.iface:`), nothing has aliased onto the
-  subnet yet, or there's no free wired port. Read its IP off the front panel
-  and declare it rather than adding aliases by hand.
-- Separate rack machine: it must reach the hub — `curl http://<hub>:8000/health`
-  from the rack box. If you paired against a raw LAN IP and the hub's address
-  changed with a DHCP lease, edit `~/.guppi/config.env` to the `.local` mDNS
-  name and restart `guppi rack`.
-- Claim code entered but "rig offline": the rack keeps retrying — give it ~10 s,
-  then check the rack terminal for connection errors.
+### The page says API-only, or returns 404s
 
-## Rig is in the wrong place (cloud)
+Re-run the installer to fetch the UI.
 
-- Paired a rig under the wrong organization, or under your personal account
-  instead of the team's? On the rigs overview in Guppi Cloud, hover the rig's
-  card and use the transfer arrow — move it to one of your other orgs, or
-  send it to another user by email (that also hands over pairing ownership).
-  History moves with the rig. Only the account that paired the rig can
-  transfer it — so if a teammate paired it, they run the transfer.
+### The page loads but shows no live data
 
-## Charts stop / data missing
+Allow ports 8000, 9222 and 3010 through any firewall between you and the
+bench. Check the `guppi up` terminal for NATS errors.
 
-- Telemetry is retained indefinitely — history is never auto-deleted, so
-  missing charts are not a retention issue. Check the rack is connected and
-  publishing, and that the signal path still matches.
-- Check disk space: `df -h /var/lib/guppi`. A full disk stops ingest. Because
-  history is kept indefinitely, reclaim space by pruning channels you no longer
-  need from the Storage tab.
+### The page loads in one browser but not another
 
-## Ports in use
+Turn off "always use secure connections" for the site; the hub serves only
+`http://`. Disable Shields, VPN or proxy extensions.
 
-Guppi assumes 8000 (hub), 4222/9222 (NATS), 3010 (PostgREST), and Postgres on
-its distro default. If something else owns one of these, stop it or ask in an
-issue — those aren't configurable in v0.
+### Controls are greyed out: `… has control of this rig`
 
-The rack additionally binds its health endpoint on **127.0.0.1:8080**, and that
-one *is* configurable with `RACK_HOST` / `RACK_PORT`. "port 8080 is already in
-use" almost always means a rack is already running: stop it
-(`pkill -f src/main.py`) rather than moving the port.
+One browser drives a rig at a time; others watch. Open the rig menu in the
+header and click **Take over**, or ask them to **Release**. **View only** means
+the bench hasn't run `guppi control allow`.
 
-On Windows the private Postgres is on **55432**, and the installer checks all of
-these ports before it changes anything, naming the program that holds one. To
-look yourself, in PowerShell:
+### Charts stop or data is missing
+
+Check the rack is connected and the signal path hasn't changed. Check free disk
+space where the [data lives](install.md#where-files-live). A full disk stops recording; prune unused
+channels in the Storage tab.
+
+## Instruments won't connect
+
+### A USB instrument is missing, or `access denied`
+
+On Windows, install NI-VISA, Keysight IO Libraries or WinUSB (Zadig). On Linux,
+refresh the udev rule without replugging, then restart the rack:
 
 ```
-Get-NetTCPConnection -State Listen -LocalPort 8000 | % { Get-Process -Id $_.OwningProcess }
+sudo udevadm trigger --subsystem-match=usb --action=add
 ```
 
-Port 8080 is often taken by another program on a Windows PC. If you can't stop
-it, move the rack: `setx RACK_PORT 8081`, then open a new terminal.
+Or re-run the installer.
 
-On a Mac: `lsof -nP -iTCP:8000 -sTCP:LISTEN`.
+### A LAN instrument isn't found
 
-## On a Mac
+Scan lists only instruments that announce themselves. Type its address into
+Scan, or set `network_scan: probe` in [rig_config.yml](rig-config.md) if you
+own the network.
 
-- **No LAN instruments found:** allow the app you ran `guppi up` from in
-  System Settings ▸ Privacy & Security ▸ Local Network, then restart the bench.
-- **`guppi up` was force-quit:** the rack stops on its own and lets your
-  instruments go. If the next `guppi up` says ports are in use, run
-  `pkill -f guppi_cli.hub` first.
+### `No route to host`
 
-## Starting over
+Nothing answered on that subnet. Read the instrument's IP off its front panel
+and declare it. Pin the port with `ethernet.iface:` if it has a static IP.
+
+### A device says `connecting (retry N, last error …)`
+
+The last error says why. For a slow instrument, set `connect_budget_s` on its
+entry.
+
+### No LAN instruments found on a Mac
+
+Allow your terminal app in System Settings ▸ Privacy & Security ▸ Local
+Network, then restart the bench.
+
+## Rig
+
+### `Can't reach … is its hub running?` or `Could not reach the hub`
+
+Start the bench with `guppi up`. `guppi use` shows which hub the CLI talks to;
+`guppi use <bench>` changes it.
+
+### The rig doesn't appear
+
+Check `guppi rack` is running and printed a scan result. On a separate rack
+machine, run `curl http://<hub>:8000/health`. If the hub's IP changed, set its
+`.local` name in `~/.guppi/config.env` and restart `guppi rack`.
+
+### `rig offline` after linking the rig
+
+Wait about 10 s, then check the rack terminal for connection errors.
+
+### The rig is in the wrong organization (cloud)
+
+On the rigs overview, hover the rig's card and click the transfer arrow. History
+moves with it. Only the account that paired the rig can transfer it.
+
+### An AI app can't run tests or set instruments
+
+On the bench, run `guppi control allow --agents`. A rack paired to a remote
+hub also needs `guppi control allow`.
+
+## Runs
+
+### A run won't start after a safety trip
+
+Click **Clear safety trip** on the run, or run `guppi safety clear`.
+
+### `probable short on sas1.5`
+
+A source sat in current limit below half its setpoint, so the rack turned it
+off. Check the wiring. For a load meant to run that way, set
+`short_guard: false` on the device.
+
+### `SetpointMismatch` or `ReadbackMismatch`
+
+The write didn't take. Check the instrument's mode and power envelope.
+
+### `… applies only with mode …`
+
+Set the mode first, with `set_mode(ch, "CC")` or its dropdown.
+
+### `unknown key '…' — did you mean …?`
+
+A typo in `rig_config.yml`. Fix it; `guppi rack config check` lists them all.
+
+### `has unknown type '…'`
+
+`type:` matches no loaded driver. The message names any driver that failed to
+import, and why.
+
+### `guppi update`, a stop or `guppi rack restart` is refused
+
+A test is running or an output is on. Add `--force` to turn outputs off and
+proceed.
+
+## Scripts
+
+### `guppi: no rig at 127.0.0.1:8081`
+
+Start the bench, or set `GUPPI_HOST` / `GUPPI_PORT`. A rack on another machine
+needs `GUPPI_SCRIPTS_HOST=0.0.0.0`. See [Scripts on the rig](scripts.md).
+
+### `the rig refused this script: 'x' is already running` (or `… a device`)
+
+Set a different `GUPPI_NAME`, or stop the other copy.
+
+## Ports
+
+### A port is already in use
+
+Guppi uses 8000, 4222, 9222, 3010, Postgres (55432 on Mac and Windows), 8080
+for the rack and 8081 for scripts. Find the owner:
 
 ```
-# stop the hub first (Ctrl-C in the terminal running it)
-GUPPI_PURGE_DATA=1 guppi uninstall
+lsof -nP -iTCP:8000 -sTCP:LISTEN                                                    # Mac, Linux
+Get-NetTCPConnection -State Listen -LocalPort 8000 | % { Get-Process -Id $_.OwningProcess }   # Windows
 ```
 
-then re-run the installer. This deletes all recorded data. (Equivalent, if
-`guppi` itself is broken: `curl -fsSL …/install.sh | sudo GUPPI_PURGE_DATA=1
-bash -s -- --uninstall`.)
+### `port 8080 is already in use`
 
-On Windows, `$env:GUPPI_PURGE_DATA = '1'; guppi uninstall`. If `guppi` itself is
-broken, run the installer as a script block, the one way to pass it options:
+A rack is already running: stop it with the command the error prints
+(`pkill -f src/main.py` on Mac and Linux). If another program owns 8080, move
+the rack with `RACK_PORT` (not 8081).
+
+### Ports in use after force-quitting `guppi up` on a Mac
+
+```
+pkill -f guppi_cli.hub
+```
+
+## Start over
+
+Stop `guppi up`, [uninstall with `GUPPI_PURGE_DATA=1`](install.md#uninstall)
+(this deletes all recorded data), then re-run the installer. If `guppi` itself
+is broken, uninstall with the installer. On Linux:
+
+```
+curl -fsSL https://github.com/ezzatisawesome/guppi/releases/latest/download/install.sh | sudo GUPPI_PURGE_DATA=1 bash -s -- --uninstall
+```
+
+On Windows:
 
 ```
 & ([scriptblock]::Create((irm https://github.com/ezzatisawesome/guppi/releases/latest/download/install.ps1))) -Uninstall -Purge
 ```
-
-It deletes only what Guppi put in `%LOCALAPPDATA%\Guppi`, so another program's
-files in a folder of the same name stay.

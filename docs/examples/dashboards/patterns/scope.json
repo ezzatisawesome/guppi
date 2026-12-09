@@ -64,7 +64,6 @@
         "type": "button",
         "label": "Capture",
         "write": "scope1.capture_screenshot",
-        "variant": "instant",
         "hsize": "fill"
       }
     ]

@@ -729,7 +729,7 @@ Step '7/7 Starting the hub once to check it answers'
 if ($Shared) {
     # Asked for with -Network: Windows asks the first time the hub listens on the
     # network. Current Windows 11 asks one question covering every network
-    # (docs/public/getting-started.md says when to choose which).
+    # (docs/public/install.md says when to choose which).
     Note 'Windows will ask to let python, nats-server and postgrest through its firewall.'
     Note 'Allow lets other computers on this network open the dashboard; Guppi has no login'
     Note 'there, so allow it only on a PC that stays on your bench network. Cancel keeps it to this PC.'

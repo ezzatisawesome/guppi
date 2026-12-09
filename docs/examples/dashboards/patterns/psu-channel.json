@@ -79,7 +79,7 @@
         "id": "psu1-1-si",
         "type": "setpoint",
         "label": "Current limit",
-        "read": "psu1.1.current_limit",
+        "read": "psu1.1.current_setpoint",
         "write": "psu1.1.set_current",
         "variant": "stepper"
       }
