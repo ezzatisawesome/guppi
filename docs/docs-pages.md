@@ -17,12 +17,40 @@ Type `/` to insert:
 | Panel | a titled note, tip, warning or question |
 | Equation | LaTeX |
 | Image | a picture (or paste one) |
+| Table | boards, runs or your own rows ([Tables](tables.md)) |
+| Columns | blocks side by side |
 
 A pasted run URL becomes a run link. Click a ◆ on a plot to open the capture.
 **Play** draws a plot's traces, stopping at each labelled marker.
 
 **Copy doc** (or ⌘C on a selection) copies for Google Docs, Confluence, email
 or markdown. Plots paste back into a doc as plots.
+
+## Layout
+
+| To | Do |
+|---|---|
+| Make a block wider or narrower | Drag the grip at its side. It snaps to marked stops. |
+| Move a block | Drag the handle at its top left above or below another block. A block inside a column has its own handle, to drag it back out. |
+| Make columns | Drop a block on another's side, click **+** beside a block, or type `/columns`. |
+| Move the split | Drag the grip between two columns. |
+
+In the file, a layout is comments around ordinary markdown:
+
+```markdown
+<!-- layout width=1100 columns=60/40 -->
+
+The load step fails after the second rework.
+
+<!-- column -->
+
+…the second column's blocks…
+
+<!-- end layout -->
+```
+
+`width` is in px; left out, the block keeps the text width. `columns` is the
+shares (`60/40`) or a count of equal columns (`3`), up to 6.
 
 ## Write the file
 

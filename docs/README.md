@@ -12,6 +12,7 @@
 - [Buttons and sequences](sequences.md): scripted dashboard buttons
 - [Dashboards and data views](dashboards.md): live boards, P&ID diagrams, history
 - [Docs](docs-pages.md): test reports with live plots
+- [Tables and board tracking](tables.md): boards, runs and your own lists in a doc
 - [PCBs](pcb.md): KiCad boards with probe points and live readings
 - [Scripts on the rig](scripts.md): any Python script as a device
 - [Uploading data](uploading-data.md): import CSVs from other tools

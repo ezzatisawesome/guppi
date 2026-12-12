@@ -54,6 +54,7 @@ All take `--rig R`; ids accept any unique prefix.
 | `guppi runs [ID] --bundle [DIR]` | Write `run.json`, `measurements.csv`, `run.log`, `scope/`. No id: latest. |
 | `guppi runs rename ID "TITLE"`, `tag ID TAG… [--untag TAG…]` | Name or tag a run. |
 | `guppi runs set ID result=pass\|fail\|partial\|recorded note="why"` | Override a result; the rig's verdict is kept. |
+| `guppi runs set ID serial=SN` | Say which board a run ran on (`serial=` says it ran on none). Later runs on the rig take it. |
 | `guppi runs rm ID…` | Delete runs and captures. With filters, asks first. |
 | `guppi tests ls\|mv\|set\|rm` | `mv TEST FOLDER` files a test; `set TEST view=VIEW` sets where its runs open. |
 | `guppi folders ls\|new\|rename\|mv\|rm\|add\|drop` | `add PAGE FOLDER` files a page; `rm` moves to Trash. |
@@ -61,6 +62,7 @@ All take `--rig R`; ids accept any unique prefix.
 | `guppi recordings [rename\|mv\|rm] [--since] [--limit N]` | Recordings. `rm` keeps the telemetry. |
 | `guppi channels ls\|rename\|merge\|rm` | `rename OLD NEW`, `merge OLD… --into NEW [--force]` keep samples and update pages. `rm` backs up to CSV. |
 | `guppi note add\|list\|edit\|rm` | Timeline notes: `note add "OCP tripped" --at TIME`. Tests: `guppi.note(text, t)`. |
+| `guppi track list\|show\|add\|set\|note\|fixed\|rm` | Boards by serial and your own lists: `track show SN-0145`, `track note SN-0145 "Swapped R12" --tag Rework`. `--of list:Fixtures` for a list. See [Tables](tables.md). |
 
 Failures log to `~/.guppi/logs/cli.log` and the rig's `system.log`.
 
@@ -99,7 +101,7 @@ All take `--rig R` (default: `GUPPI_RIG`, or the only paired rig).
 
 | `guppi run` flag | Meaning |
 | --- | --- |
-| `--dut SERIAL` | Record the DUT serial. |
+| `--dut SERIAL` | Record the DUT serial. Without it, the run takes the rig's last run's. |
 | `--param K=V` | Set a `guppi.param`. Repeatable; names the run (`load_step · ch=2`). |
 | `--title T`, `--tag T` | Name and tag the run. |
 | `--step` | Pause before every phase. |

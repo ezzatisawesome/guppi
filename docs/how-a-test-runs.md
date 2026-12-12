@@ -25,6 +25,17 @@ The run is named by its test and parameters (`load_step · ch=2`) unless you
 pass `--title`. It records telemetry, measurements and the log for its window
 without pressing **Record**.
 
+### The board's serial
+
+Every run records which board it ran on. A run started without `--dut` (a
+dashboard button, **Run** in the Explorer, a bare `guppi run`) takes the serial
+of the rig's last run. When you swap boards, click the serial on the run pill
+in the header and type or scan the new one: it applies to that run and the
+runs after it. Fix a run's serial later from the Runs list (click **+ serial**,
+or **Change serial** in its ⋯ menu) or with `guppi runs set ID serial=SN-0043`.
+Click a serial to list that board's runs. To track a build's boards in a
+doc, see [Tables](tables.md).
+
 ## Watch
 
 While it runs, the app header shows the run's name, phase and elapsed time.
