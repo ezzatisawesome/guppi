@@ -46,10 +46,10 @@ A runnable copy is in `packages/guppi-py/examples/pressure_ctrl.py`.
 | Call | Does |
 |---|---|
 | `guppi.record(psi=...)` | readings on the rig's clock; they plot, join runs, trip abort limits |
-| `guppi.params(open_psi=50.0)` | settings, changeable live; a restart resets them to the code's defaults |
+| `guppi.params(open_psi=50.0)` | settings, changeable live; numbers and on/offs are read every second like an instrument's; a restart resets them to the code's defaults |
 | `@guppi.command` | a button; parameters become inputs, the return value is shown; `timeout_s=30` sets the wait |
 
-Settings and buttons run on their own thread. `logging` lines the script lets through (WARNING and up by default) and tracebacks go to the `pressure_ctrl.log` channel. Values are numbers, bools or strings.
+Buttons run on their own thread; settings are applied in the order sent. `logging` lines the script lets through (WARNING and up by default) and tracebacks go to the `pressure_ctrl.log` channel. Values are numbers, bools or strings.
 
 ## 3. Run it
 
@@ -62,8 +62,10 @@ their defaults and the newest 20,000 readings wait. Reach it by path:
 
 - Dashboards: `pressure_ctrl.psi`
 - CLI: `guppi set pressure_ctrl.open_psi 44`, `guppi send pressure_ctrl.vent seconds=1`
-- Tests: `plugs.PRESSURE_CTRL.vent(seconds=1)`, then
-  `require("pressure_ctrl.valve", True, timeout_s=0.2)`
+- Tests: `plugs.PRESSURE_CTRL.vent(seconds=1)` (or `vent(1)`) returns
+  `"vented 1 s"` when it's done; `actuate("pressure_ctrl.auto", False)` sets a
+  setting and reads it back. A test that starts before the script waits up to
+  10 s for it.
 
 ## Environment variables
 
@@ -87,7 +89,9 @@ These are skipped and logged once; the script keeps running:
 - A command or setting named like a driver method (`connect`, `measure`,
   `invoke`, `drain`, ...).
 
-Text over 64 KB is truncated. An invalid `timeout_s` becomes 30 s.
+Text over 64 KB is truncated. An invalid `timeout_s` becomes 30 s. A command
+still running past its timeout from an earlier call refuses new calls until it
+returns.
 
 A name already used by a running copy or an instrument refuses the script.
 Set another `GUPPI_NAME`.
