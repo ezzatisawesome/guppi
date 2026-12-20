@@ -10,7 +10,7 @@
     "children": [
       {
         "id": "daq2-graph-plot",
-        "type": "waveform",
+        "type": "plot",
         "read": "daq2.ai0",
         "reads": [
           "daq2.ai1",
@@ -58,32 +58,32 @@
             "type": "readout",
             "read": "daq2.ai0",
             "label": "Main",
-            "size": "md",
-            "accent": "#E6B400"
+            "accent": "#E6B400",
+            "variant": "medium"
           },
           {
             "id": "daq2-ai1",
             "type": "readout",
             "read": "daq2.ai1",
             "label": "Logic",
-            "size": "md",
-            "accent": "#12B5D4"
+            "accent": "#12B5D4",
+            "variant": "medium"
           },
           {
             "id": "daq2-ai2",
             "type": "readout",
             "read": "daq2.ai2",
             "label": "Core",
-            "size": "md",
-            "accent": "#D63AF0"
+            "accent": "#D63AF0",
+            "variant": "medium"
           },
           {
             "id": "daq2-ai3",
             "type": "readout",
             "read": "daq2.ai3",
             "label": "Sense",
-            "size": "md",
-            "accent": "#22B573"
+            "accent": "#22B573",
+            "variant": "medium"
           }
         ]
       }

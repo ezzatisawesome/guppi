@@ -10,7 +10,7 @@
     "children": [
       {
         "id": "eload1-graph-plot",
-        "type": "waveform",
+        "type": "plot",
         "read": "eload1.1.current",
         "reads": [
           "eload1.1.voltage"
@@ -47,23 +47,23 @@
             "type": "readout",
             "read": "eload1.1.current",
             "label": "Current",
-            "size": "lg",
-            "accent": "#E6B400"
+            "accent": "#E6B400",
+            "variant": "large"
           },
           {
             "id": "eload1-v",
             "type": "readout",
             "read": "eload1.1.voltage",
             "label": "Voltage",
-            "size": "md",
-            "accent": "#12B5D4"
+            "accent": "#12B5D4",
+            "variant": "medium"
           },
           {
             "id": "eload1-p",
             "type": "readout",
             "read": "eload1.1.power",
             "label": "Power",
-            "size": "md"
+            "variant": "medium"
           }
         ]
       },

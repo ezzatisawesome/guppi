@@ -1,0 +1,110 @@
+{
+  "kind": "dashboard",
+  "id": "coolant-loop",
+  "title": "Coolant loop",
+  "root": {
+    "id": "root",
+    "type": "canvas",
+    "children": [
+      {
+        "id": "loop",
+        "type": "panel",
+        "title": "Coolant loop",
+        "col": 0,
+        "row": 0,
+        "colSpan": 12,
+        "rowSpan": 9,
+        "children": [
+          {
+            "id": "loop-canvas",
+            "type": "canvas",
+            "children": [
+              {
+                "id": "t1",
+                "type": "tank",
+                "label": "T-1",
+                "rowSpan": 3
+              },
+              {
+                "id": "p1",
+                "type": "pump",
+                "label": "P-1",
+                "read": "daq1.relay4",
+                "write": "daq1.set_relay4"
+              },
+              {
+                "id": "hdr",
+                "type": "header",
+                "label": "SUPPLY"
+              },
+              {
+                "id": "xv1",
+                "type": "valve",
+                "label": "XV-1",
+                "read": "daq1.relay5",
+                "write": "daq1.set_relay5"
+              },
+              {
+                "id": "xv2",
+                "type": "valve",
+                "label": "XV-2",
+                "read": "daq1.relay6",
+                "write": "daq1.set_relay6"
+              },
+              {
+                "id": "hx1",
+                "type": "equipment",
+                "tag": "HX",
+                "shape": "box",
+                "label": "Cold plate A"
+              },
+              {
+                "id": "hx2",
+                "type": "equipment",
+                "tag": "HX",
+                "shape": "box",
+                "label": "Cold plate B"
+              },
+              {
+                "id": "f1",
+                "type": "connector",
+                "from": "t1",
+                "to": "p1"
+              },
+              {
+                "id": "f2",
+                "type": "connector",
+                "from": "p1",
+                "to": "hdr"
+              },
+              {
+                "id": "f4",
+                "type": "connector",
+                "from": "hdr",
+                "to": "xv1"
+              },
+              {
+                "id": "f5",
+                "type": "connector",
+                "from": "hdr",
+                "to": "xv2"
+              },
+              {
+                "id": "f6",
+                "type": "connector",
+                "from": "xv1",
+                "to": "hx1"
+              },
+              {
+                "id": "f7",
+                "type": "connector",
+                "from": "xv2",
+                "to": "hx2"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -34,7 +34,7 @@ off; each line prints the reply and the instrument's own errors):
 import time
 
 import openhtf as htf
-from guppi import param, plugs
+from guppi import param, plugs, rig
 
 SAS_CHANNELS = (5, 6)
 WRITE_CHECK = param("write_check", 0)
@@ -60,11 +60,11 @@ def sas_modes(test, sas):
 @htf.measures(htf.Measurement("batt_read_ms"))
 @htf.plug(batt=plugs.BATT1)
 def batt_read_cost(test, batt):
-    """A plug read from the stream vs one asked of the instrument."""
+    """A plug read from the stream vs one asked of the instrument (rig.read)."""
     t0 = time.monotonic()
     streamed = batt.measure_current(1)
     t1 = time.monotonic()
-    fresh = batt.measure_current(1, fresh=True)
+    fresh = rig.read("batt1.1.current")
     t2 = time.monotonic()
     test.logger.info("batt1 measure_current: streamed %s in %.0f ms, fresh %s in %.0f ms",
                      streamed, (t1 - t0) * 1000, fresh, (t2 - t1) * 1000)

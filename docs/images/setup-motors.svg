@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+<style>
+  .t{fill:#fafafa;font-size:14px;font-weight:600;letter-spacing:-0.01em}
+  .l{fill:#8f8f8f;font-size:12px}
+  .s{fill:#8f8f8f;font-size:11.5px}
+  .m{fill:#f2f2f2;font-size:11.5px;font-family:ui-monospace, Menlo, monospace}
+  .net{fill:none;stroke:#9a9a9a;stroke-width:1.5;stroke-dasharray:5 4}
+  .usb{fill:none;stroke:#9a9a9a;stroke-width:1.5}
+  .wire{fill:none;stroke:#d8d8d8;stroke-width:2}
+</style>
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181818"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+  <marker id="ah-wire" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d8d8d8"/></marker>
+  <marker id="ah-net" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a9a9a"/></marker>
+  <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1f1f"/><stop offset="1" stop-color="#151515"/></linearGradient>
+</defs>
+<rect x="16.5" y="140.5" width="104" height="76" rx="12" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><text x="68.0" y="172.0" class="t" text-anchor="middle">Your laptop</text><text x="68.0" y="190.0" class="l" text-anchor="middle">app or Python</text>
+<rect x="172.5" y="140.5" width="104" height="76" rx="12" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><text x="224.0" y="172.0" class="t" text-anchor="middle">Rig's box</text><text x="224.0" y="190.0" class="l" text-anchor="middle">runs Guppi</text>
+<rect x="328.5" y="140.5" width="104" height="76" rx="12" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><text x="380.0" y="163.0" class="t" text-anchor="middle">DAQ</text><text x="380.0" y="181.0" class="l" text-anchor="middle">USB-TC</text><rect x="360.0" y="184.0" width="40" height="20" rx="6" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="380.0" y="198.0" class="m" text-anchor="middle">daq1</text>
+<rect x="484.5" y="30.5" width="104" height="76" rx="12" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><text x="536.0" y="62.0" class="t" text-anchor="middle">Relay</text><text x="536.0" y="80.0" class="l" text-anchor="middle">module</text>
+<rect x="640.5" y="30.5" width="104" height="76" rx="12" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><text x="692.0" y="62.0" class="t" text-anchor="middle">Motor</text><text x="692.0" y="80.0" class="l" text-anchor="middle">supply</text>
+<rect x="484.5" y="250.5" width="260.0" height="76" rx="12" fill="url(#g)" stroke="#fafafa"/><text x="614.0" y="282.0" class="t" text-anchor="middle">Motors</text><text x="614.0" y="300.0" class="l" text-anchor="middle">a thermocouple on each</text>
+<path d="M120.0 178.0L172.0 178.0" class="net" marker-start="url(#ah-net)" marker-end="url(#ah-net)"/><text x="146.0" y="170.0" class="s" text-anchor="middle">network</text>
+<path d="M276.0 178.0L328.0 178.0" class="usb" marker-start="url(#ah-net)" marker-end="url(#ah-net)"/><text x="302.0" y="170.0" class="s" text-anchor="middle">USB</text>
+<path d="M380.0 140L380.0 68.0L484.0 68.0" class="wire" marker-end="url(#ah-wire)"/><circle cx="380.0" cy="140" r="3" fill="#fafafa"/><text x="388.0" y="60.0" class="s" text-anchor="start">DIO0</text>
+<path d="M640.0 68.0L588.0 68.0" class="wire" marker-end="url(#ah-wire)"/><circle cx="640.0" cy="68.0" r="3" fill="#fafafa"/><text x="614.0" y="60.0" class="s" text-anchor="middle">+ wire</text>
+<path d="M536.0 106L536.0 250" class="wire" marker-end="url(#ah-wire)"/><circle cx="536.0" cy="106" r="3" fill="#fafafa"/><text x="544.0" y="182.0" class="s" text-anchor="start">power, switched</text>
+<path d="M380.0 216L380.0 288.0L484.0 288.0" class="wire" marker-start="url(#ah-wire)"/><circle cx="484.0" cy="288.0" r="3" fill="#fafafa"/><text x="388.0" y="280.0" class="s" text-anchor="start">thermocouples</text>
+<path d="M24 362H50" class="net"/><text x="56" y="366" class="s">network</text><path d="M124 362H150" class="usb"/><text x="156" y="366" class="s">USB</text><path d="M224 362H250" class="wire"/><text x="256" y="366" class="s">wires</text><rect x="328" y="355" width="22" height="14" rx="4" fill="url(#g)" stroke="#fafafa"/><text x="356" y="366" class="s">what you're testing</text>
+</svg>

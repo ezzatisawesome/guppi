@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 208" font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+<defs><linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181818"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient></defs>
+<style>text{font-family:-apple-system, Inter, Helvetica, Arial, sans-serif}.t{font-size:15px;font-weight:600;fill:#fafafa}.l{font-size:13px;fill:#8f8f8f}.m{font-family:ui-monospace, Menlo, monospace;font-size:14px;fill:#f2f2f2}.ic{fill:none;stroke:#e8e8e8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}</style>
+<rect x="16.5" y="16.5" width="727" height="175" rx="16" fill="url(#card)" stroke="rgba(255,255,255,0.10)"/>
+<g class="ic" transform="translate(40 32)"><path d="M3.5 16 A9 9 0 1 1 20.5 16"/><path d="M12 13 L16 8"/><circle cx="12" cy="13" r="1.2"/></g>
+<text class="t" x="76" y="49">Limit check</text>
+<line x1="80" y1="142" x2="636" y2="142" stroke="#3d3d3d" stroke-width="1.5"/>
+<rect x="227.0" y="139" width="262.0" height="6" rx="3" fill="#d8d8d8"/>
+<text class="l" x="358.0" y="168" text-anchor="middle" fill="#d8d8d8" style="fill:#d8d8d8">pass range</text>
+<text x="96.0" y="168" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#8f8f8f">4.8</text>
+<text x="227.0" y="168" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#8f8f8f">4.9</text>
+<text x="489.0" y="168" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#8f8f8f">5.1</text>
+<text x="620.0" y="168" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#8f8f8f">5.2</text>
+<text class="l" x="644" y="168">V</text>
+<line x1="371.1" y1="106" x2="371.1" y2="142" stroke="#f2f2f2" stroke-width="1.5"/><circle cx="371.1" cy="142" r="3.5" fill="#f2f2f2"/>
+<text class="m" x="371.1" y="98" text-anchor="middle">5.01 V</text>
+<rect x="342.1" y="58" width="58" height="24" rx="12" fill="#3ecf6e" fill-opacity="0.15" stroke="#3ecf6e"/><text x="371.1" y="75" text-anchor="middle" font-size="12" font-weight="600" letter-spacing="0.04em" fill="#3ecf6e">PASS</text>
+<line x1="633.1" y1="106" x2="633.1" y2="142" stroke="#f2f2f2" stroke-width="1.5"/><circle cx="633.1" cy="142" r="3.5" fill="#f2f2f2"/>
+<text class="m" x="633.1" y="98" text-anchor="middle">5.21 V</text>
+<rect x="604.1" y="58" width="58" height="24" rx="12" fill="#e5484d" fill-opacity="0.15" stroke="#e5484d"/><text x="633.1" y="75" text-anchor="middle" font-size="12" font-weight="600" letter-spacing="0.04em" fill="#e5484d">FAIL</text>
+</svg>

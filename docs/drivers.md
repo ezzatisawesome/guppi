@@ -1,20 +1,28 @@
 # Write a driver
 
-A driver is one Python class. Write one for an instrument
-[guppidev.com/instruments](https://guppidev.com/instruments) doesn't list, or for your own board.
+A driver lets Guppi itself talk to an instrument, the board you're testing or a
+sensor: one Python class that Guppi loads, connects, reconnects and switches off
+safely. First check it isn't
+already supported: search **Add by model** on the Devices page, or
+[Supported instruments](instruments.md).
+
+This is the second of the two ways to [bring anything into Guppi](scripts.md).
+If you already have Python code or a library that talks to it, the first way,
+your own program plus a few `guppi` lines, is quicker.
 
 ## A minimal driver
 
 1. Save this as `my_meter.py`:
 
    ```python
+   # `devices` ships with the rack: this file runs inside the rack's Python
    from devices.core.codec import ScpiCodec
    from devices.core.device import Device, DeviceSignal
 
 
    class MyMeter(Device):
        device_type = "MyMeter"          # the `type:` in rig_config.yml
-       idn_models = ("MYMETER-2000",)   # *IDN? model tokens, for scan
+       idn_models = ("MYMETER-2000",)   # optional: *IDN? model tokens, for scan
        category = "meter"               # auto-ids: meter1, meter2, ...
 
        def __init__(self, scpi: ScpiCodec):
@@ -37,6 +45,7 @@ A driver is one Python class. Write one for an instrument
        - "/home/me/drivers/my_meter.py"
      devices:
        - id: meter1
+         name: My Meter
          type: MyMeter
          connection:
            type: visa
@@ -63,6 +72,8 @@ with `_`. After an edit, `guppi reload-driver <device>` reopens the device with
 the new code (refused while a test runs).
 
 ## Choose a base class
+
+From here on, this page is reference for building out a full driver.
 
 | Base | For | Gives you |
 |---|---|---|
@@ -120,7 +131,7 @@ class AcmeSensor(ScpiInstrument):
                   getter=lambda: float(self.scpi.query("MEAS:PRES?").strip())),
             Field("units", "enum", "rw",
                   options=(EnumOption("KPA", 0.0), EnumOption("PSI", 1.0)),
-                  getter=lambda: 0.0 if self.scpi.query("CONF:UNIT?").strip() == "KPA" else 1.0,
+                  getter=lambda: self.scpi.query("CONF:UNIT?").strip(),   # the token
                   setter=lambda v: self.scpi.write(f"CONF:UNIT {v}")),
             Field("heater", "bool", "rw", energizing=True,
                   getter=lambda: self.scpi.query("OUTP:HEAT?").strip() == "1",
@@ -186,6 +197,63 @@ When `Field` doesn't fit, override:
 | `on_reconnect()` | custom recovery; called after any failed read |
 | `validate_config(cfg)` | classmethod; reject bad config at check time |
 
+### A camera
+
+A camera sends frames instead of readings: override `attach_media` and call
+`emit(time, jpeg_bytes)` from your own thread. This one uses OpenCV
+(`opencv-python-headless`, installed into the rack's Python):
+
+```python
+import threading
+import time
+
+import cv2  # opencv-python-headless, in the rack's Python
+
+from devices.core.device import Device, DeviceSignal
+
+
+class Webcam(Device):
+    device_type = "Webcam"
+    category = "camera"
+    media_content_type = "image/jpeg"
+
+    def __init__(self, index: int = 0, fps: float = 10.0):
+        self._index, self._period = index, 1.0 / fps
+        self._emit = None
+        self._thread = None
+
+    def connect(self) -> None:
+        self._cap = cv2.VideoCapture(self._index)
+
+    def signals(self) -> list[DeviceSignal]:
+        return []
+
+    def attach_media(self, emit) -> None:
+        self._emit = emit  # None: the rack detached; the loop ends
+        if emit is not None and self._thread is None:
+            self._thread = threading.Thread(target=self._frames, daemon=True)
+            self._thread.start()
+
+    def _frames(self) -> None:
+        while (emit := self._emit) is not None:
+            ok, image = self._cap.read()
+            if ok:
+                ok, jpeg = cv2.imencode(".jpg", image)
+                if ok:
+                    emit(time.time(), jpeg.tobytes())
+            time.sleep(self._period)
+        self._thread = None
+```
+
+```yaml
+- id: cam1
+  name: Bench camera
+  type: Webcam
+  index: 0
+```
+
+Show it with a dashboard `media` block.
+
 ### Signal options
 
 | `DeviceSignal` key | Values |
@@ -199,8 +267,11 @@ When `Field` doesn't fit, override:
 
 ### Failures and reconnects
 
-Raise when the hardware is unreachable (`{}` counts as healthy). After 5
-failed reads in a row the device retries with backoff, 2 s up to 30 s. The first
+At start the rack opens the `connection:` transport and builds the driver (a
+driver-owned link: builds it, then calls its `connect()`), then calls `__enter__()`.
+Raise when the hardware is unreachable (returning an empty dict counts as a
+good read). After 5 failed reads in a row the device retries with backoff, 2 s up to 30 s
+(a device that never connected retries every `reconnect_interval` instead). The first
 good read re-runs `__enter__`: put connect-time setup there, safe to repeat,
 and never energize in it.
 
@@ -236,7 +307,7 @@ connection:
   write_termination: "\r"
 ```
 
-**Driver-owned** (CAN, HTTP, vendor libraries): omit `connection:` and open the link in `connect()`:
+**Driver-owned** (custom or binary UART framing, CAN, HTTP, vendor libraries): omit `connection:` and open the link in `connect()`:
 
 ```python
 import serial
@@ -282,20 +353,22 @@ class BuckEval(Device):
         self._cmd(f"EN {1 if params['enabled'] else 0}")
 ```
 
-Other entry keys (`port: /dev/serial/by-id/…`) reach `__init__` by name, with
-YAML types (`0x74` is an int, `"0x74"` a string). `guppi rack config check`
+Other entry keys reach `__init__` by name, with YAML types (`0x74` is an int,
+`"0x74"` a string):
+
+```yaml
+- id: buck1
+  name: Buck eval
+  type: BuckEval
+  port: /dev/serial/by-id/usb-Acme-if00
+  baud: 115200
+```
+ `guppi rack config check`
 flags unknown keys.
 
 ### Pin serial ports
 
-`/dev/ttyACM0` follows plug order; pin a stable name:
-
-| Platform | Use |
-|---|---|
-| Linux | `/dev/serial/by-id/…` from `ls -l /dev/serial/by-id/`; `/dev/serial/by-path/…` if the board has no serial number |
-| macOS, Windows | `hwgrep://SER=E6614103E7`; add `&n=0` or `&n=1` for a board with two ports |
-
-`python -m serial.tools.list_ports -v` shows each `SER=`.
+`/dev/ttyACM0` follows plug order: see [Pin serial ports](add-instruments.md#pin-serial-ports).
 
 ### Thread safety
 
@@ -321,9 +394,19 @@ requires = (("uldaq", "daq"),)   # (module, extra[, shared_library])
 
 Users then run `guppi rack deps install daq` ([extras](install.md#drivers-that-need-extra-dependencies)).
 
-A multi-file driver must be a package directory; point `drivers:` at it and import siblings relatively:
+A library that isn't a built-in extra goes into the rack's own Python, then
+`guppi rack restart`:
 
 ```
+uv pip install --python /opt/guppi/src/packages/rack/.venv/bin/python my-lib
+```
+
+On a Mac it's `~/Library/Guppi/src/packages/rack/.venv/bin/python`; on Windows,
+`%LOCALAPPDATA%\Guppi\src\packages\rack\.venv\Scripts\python.exe`.
+
+A multi-file driver must be a package directory; point `drivers:` at it and import siblings relatively:
+
+```text
 my-board-driver/
   __init__.py        # from .protocol import ...; class MyBoard(Device): ...
   protocol.py
@@ -353,11 +436,11 @@ DEBUG goes to `~/.guppi/logs/rack.log`. Don't name a signal `log`.
 ## Verify on hardware
 
 Check each signal shows live values; if the device doesn't construct, check
-`type:` matches `device_type`. Then stop the rack and walk every setting on the
-real unit, from a source checkout:
+`type:` matches `device_type`. Then stop the rack (Ctrl-C where `guppi up` or `guppi rack` runs, or in its tmux pane) and walk every setting on the
+real unit:
 
 ```
-python -m devices.verify --device meter1
+guppi rack verify meter1
 ```
 
 It changes, reads back and restores every setting, with outputs off, and
@@ -365,7 +448,7 @@ reports what the firmware lacks, rounds or ignores.
 
 ## Next steps
 
-- [Configuring your rig](rig-config.md): device entries, ids and safety limits.
-- [Scripts on the rig](scripts.md): a script as a device, no driver.
-- [Writing tests](openhtf-authoring-guide.md): drive your device from a test.
+- [Configure your rig](rig-config.md): device entries, ids and safety limits.
+- [Bring anything into Guppi](scripts.md): a script as a device, no driver.
+- [Write a test](openhtf-authoring-guide.md): drive your device from a test.
 - [Request an instrument](https://github.com/ezzatisawesome/guppi/issues/new?template=instrument-request.yml): send its `*IDN?` string.

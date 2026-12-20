@@ -10,7 +10,7 @@
     "children": [
       {
         "id": "psu1-1-graph-plot",
-        "type": "waveform",
+        "type": "plot",
         "read": "psu1.1.voltage",
         "reads": [
           "psu1.1.current"
@@ -47,16 +47,16 @@
             "type": "readout",
             "read": "psu1.1.voltage",
             "label": "Voltage",
-            "size": "lg",
-            "accent": "#E6B400"
+            "accent": "#E6B400",
+            "variant": "large"
           },
           {
             "id": "psu1-1-i",
             "type": "readout",
             "read": "psu1.1.current",
             "label": "Current",
-            "size": "md",
-            "accent": "#12B5D4"
+            "accent": "#12B5D4",
+            "variant": "medium"
           }
         ]
       },

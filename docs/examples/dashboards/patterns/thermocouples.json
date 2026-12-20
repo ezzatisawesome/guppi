@@ -10,7 +10,7 @@
     "children": [
       {
         "id": "daq1-graph-plot",
-        "type": "waveform",
+        "type": "plot",
         "read": "daq1.ai0",
         "reads": [
           "daq1.ai1",
@@ -78,64 +78,64 @@
             "type": "readout",
             "read": "daq1.ai0",
             "label": "TC 1",
-            "size": "md",
-            "accent": "#E6B400"
+            "accent": "#E6B400",
+            "variant": "medium"
           },
           {
             "id": "daq1-tc1",
             "type": "readout",
             "read": "daq1.ai1",
             "label": "TC 2",
-            "size": "md",
-            "accent": "#12B5D4"
+            "accent": "#12B5D4",
+            "variant": "medium"
           },
           {
             "id": "daq1-tc2",
             "type": "readout",
             "read": "daq1.ai2",
             "label": "TC 3",
-            "size": "md",
-            "accent": "#D63AF0"
+            "accent": "#D63AF0",
+            "variant": "medium"
           },
           {
             "id": "daq1-tc3",
             "type": "readout",
             "read": "daq1.ai3",
             "label": "TC 4",
-            "size": "md",
-            "accent": "#22B573"
+            "accent": "#22B573",
+            "variant": "medium"
           },
           {
             "id": "daq1-tc4",
             "type": "readout",
             "read": "daq1.ai4",
             "label": "TC 5",
-            "size": "md",
-            "accent": "#F57C00"
+            "accent": "#F57C00",
+            "variant": "medium"
           },
           {
             "id": "daq1-tc5",
             "type": "readout",
             "read": "daq1.ai5",
             "label": "TC 6",
-            "size": "md",
-            "accent": "#3D7DFF"
+            "accent": "#3D7DFF",
+            "variant": "medium"
           },
           {
             "id": "daq1-tc6",
             "type": "readout",
             "read": "daq1.ai6",
             "label": "TC 7",
-            "size": "md",
-            "accent": "#B07A55"
+            "accent": "#B07A55",
+            "variant": "medium"
           },
           {
             "id": "daq1-tc7",
             "type": "readout",
             "read": "daq1.ai7",
             "label": "TC 8",
-            "size": "md",
-            "accent": "#9B6BD6"
+            "accent": "#9B6BD6",
+            "variant": "medium"
           }
         ]
       }

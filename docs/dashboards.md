@@ -1,223 +1,259 @@
-# Dashboards and data views
+# Dashboard blocks
 
-Both are JSON files in your rig's workspace (`guppi pull` downloads it). The folder decides the kind:
+A dashboard is built from blocks: a number, a graph, a light, a switch, a
+button. This page lists every block, what it does and the options it takes,
+then the editor's keys, formulas and the file format. Reach for it when you
+want a block you haven't used, or you're writing a dashboard as a file. To
+make your first dashboard, see [Dashboards](control.md).
 
-- **Dashboards** (`dashboards/*.json`) monitor and control the rig.
-- **Data views** (`data-views/*.json`) show signal history with runs and
-  markers on top.
+## Add a block
 
-## Organize pages
+Open a dashboard and click **Edit**. There are two ways to add a block.
 
-**Pages** lists every page: **Folders** groups them, **Recent** lists them
-flat, and search covers both. **New** makes a dashboard, data view, doc, PCB
-or folder.
+**Drag a reading.** The **Channels** list shows every reading on the rig.
+Drag one onto the page and Guppi picks the block for it:
 
-- A folder holds pages, tests with their runs, and recordings. Drag pages in.
-- A page's or folder's ⋯ (or right-click) renames, deletes, and for a folder
-  sets an emoji. A double-click or F2 also renames.
-- Deleting a page is immediate; **Undo** on the toast restores it. Deleting a
-  top-level folder asks first, and its pages go back to Unfiled.
-- Drag a page onto the open one's edge to split, or its middle to swap.
-  Double-click a panel name to fill the area.
-- Right-click shows or hides the Folders, Runs, Channels and Sequence logs
-  panels. ⌘B shows or hides Folders.
-
-From the terminal: [`guppi folders` and `guppi tests`](cli.md#data).
-
-## Build a dashboard
-
-1. Choose **New ▸ Dashboard**, then **Edit**.
-2. Drag blocks from the palette. Drag to move, drag edges to resize.
-3. Press ⌘S or **Done** to save.
-
-| Keys | Action |
+| You drag | You get |
 |---|---|
-| ⌘Z, ⌘⇧Z | undo, redo |
-| Shift-click | add a block or pipe to the selection |
-| Shift-drag | box-select (in a P&ID, symbols fully inside) |
-| ⌘C, ⌘X, ⌘V, ⌘D, Delete | act on the selection |
-| ⌘A | select every block |
-| R, Shift+R | rotate the selected P&ID part |
+| An on/off setting you can change (an output, a relay) | a switch (`toggle`) |
+| A read-only on/off (a fault flag) | a light (`indicator`) |
+| A number you can set (a voltage setpoint) | a box to type it in (`setpoint`) |
+| A plain number | its value (`readout`) |
+| A number with a known range (a percent, a temperature) | a bar or gauge (`bar`) |
 
-Copies paste across dashboards and tabs.
+Commands aren't in the **Channels** list. Some come with an instrument's
+ready-made panel (a scope's Run, Stop and Single). For any other, add a
+**Script button** that runs `await rig.send("myboard.reset", {});`, or add a
+`button` in the file ([Press a button](#press-a-button)).
 
-Containers arrange blocks. Leaves bind one signal with `read`, and controls
-add `write`:
+**Add from the Blocks tab.** These blocks need no reading to start with:
+
+| Group | Blocks |
+|---|---|
+| **Layout and text** | Panel, Row, Column, Tabs, Table, XY plot, Label, Note, Script button, Media |
+| **More** | Scope trace, Test matrix, Orientation, Text input |
+| **P&ID** | a P&ID panel, then tanks, pumps, valves and other piping parts |
+| **Electrical** | bus, switch, relay, breaker, fuse, supply, battery and other one-line parts |
+
+Click a block to change its label, its reading and its style. To show the
+same reading another way (a number as a gauge, a switch as a light), pick a
+new form from the block's **Show as** chip.
+
+In a dashboard file each block is a JSON object with a `type`: the name in
+code font in the tables below. [The file format](#the-file-format) explains
+the rest.
+
+## Show a number
+
+| Block | Looks like | Options |
+|---|---|---|
+| `readout` | the value and its unit | `variant`: plain (default), `medium` or `large` (a bigger number), `trend` (a big number with a small graph of its recent history), `tile`, `row` (one quantity on several channels, side by side). |
+| `bar` | a bar or gauge filled to the value | `variant`: horizontal bar (default), `vertical`, `segments`, `ring`, `arc`, `range` (the value against its setpoint), `cells` (each cell of a battery pack). `percent: true` shows a percent instead of the value. |
+
+Segments, ring and arc draw against a range: the block's **Min** and **Max**,
+else the instrument's range, else 0–100 for a percent.
+
+Both blocks turn amber outside a warning limit (`warnMin`, `warnMax`) and red
+outside a fail limit (`limitMin`, `limitMax`):
 
 ```json
-{ "type": "panel", "title": "PSU1", "children": [
-  { "type": "readout",  "read": "psu1.1.voltage", "label": "Voltage" },
-  { "type": "setpoint", "read": "psu1.1.voltage_setpoint", "write": "psu1.1.set_voltage", "label": "Set V" }
-]}
+{ "type": "readout", "read": "pt1.pressure", "label": "Tank", "variant": "tile",
+  "warnMax": 250, "limitMax": 300 }
 ```
 
-| Group | Types |
-|---|---|
-| Containers | `canvas` (grid, pannable), `panel` (titled; `fill` sets background), `stack`, `row`, `grid`, `tabs`, `table` (channel rows) |
-| Values | `readout` (`size` sm/md/lg, `trend: true`, `variant` tile/trend/row), `bar` (`percent`, `variant` vertical/segments/ring/arc/range/cells), `waveform` |
-| Digital | `indicator` (`style` dot/tile/chip/alarm/strip) |
-| Controls | `toggle` (`variant` rocker/push), `button` (`write`: one click, or `variant` armed/momentary; `script` runs a [sequence](sequences.md), armed unless `variant: "instant"`), `setpoint` (`variant` stepper/slider/fader/dial), `select` (`variant: "segmented"`) |
-| Media | `media` (camera, latest capture or URL), `xy_plot` |
-| Other | `label` (`variant: "note"` for markdown), `trace`, `matrix`, `orientation`, `text_input` |
+## Show a graph
 
-Leaves style themselves from the signal. `readout` and `bar` turn amber
-outside `warnMin`/`warnMax` and red outside `limitMin`/`limitMax`. Name and
-colour graph lines with `traces`; a second unit gets its own axis:
+| Block | Shows | Options |
+|---|---|---|
+| `plot` | readings over time, one line each | `read`, plus `reads` for more lines. `window`: seconds of history shown (default 10). |
+| `xy_plot` | one reading against another, such as current against voltage for an I-V curve | `series`: each line's X and Y signal |
+| `trace` | a scope's captured waveform; it follows each new capture | `read`: the capture, such as `scope1.capture_waveform` |
+
+Name and colour each line with `traces`. A line in a second unit (amps beside
+volts) gets its own axis:
 
 ```json
 "traces": {"daq1.ai0": {"name": "TC 1", "color": "#12B5D4"}}
 ```
 
-### Signals and formulas
+## Show on or off
 
-A signal is a dot-path: `dmm1.voltage`, or `eload1.1.current` (device,
-channel, signal). [Scripts on the rig](scripts.md) are devices too. Any path
-can be a formula:
+`indicator` is a light that shows whether its signal is on. Pick its look with
+`style`: `dot` (lights, the default), `tile`, `chip`, `alarm` (one tile that
+says whether any fault has tripped) or `strip` (a row of many).
 
+```json
+{ "type": "indicator", "read": "psu1.1.output", "label": "Output", "style": "tile" }
 ```
+
+## Switch something on or off
+
+`toggle` is a switch for an output, a relay or a valve. `variant` sets how
+you flip it:
+
+- switch (the default): one click.
+- `rocker`: two buttons, one for on and one for off.
+- `guarded`: lift a cover, then switch.
+
+`read` is the on/off state and `write` is the command that sets it:
+
+```json
+{ "type": "toggle", "read": "psu1.1.output", "write": "psu1.1.set_output",
+  "label": "Output", "variant": "guarded" }
+```
+
+## Set a value
+
+| Block | Does | Options |
+|---|---|---|
+| `setpoint` | sets a number, such as a supply's voltage | `variant`: `input` (type it, the default), `stepper` (− and + buttons), `slider`, `fader`, `dial`. `step`: how far one press of − or + (or one turn of the dial) moves it. |
+| `select` | picks one of a setting's choices, such as a mode | a dropdown by default; `variant: "segmented"` shows the choices as buttons |
+| `text_input` | sends text you type | `write`: the command it sends to |
+
+A setpoint's `read` is the setpoint (`psu1.1.voltage_setpoint`), not the
+measured `psu1.1.voltage`
+([Readings and settings](control.md#readings-and-settings)):
+
+```json
+{ "type": "setpoint", "read": "psu1.1.voltage_setpoint", "write": "psu1.1.set_voltage",
+  "label": "Set V", "variant": "stepper", "step": 0.1 }
+```
+
+## Press a button
+
+`button` does one of two things:
+
+- With `write`, it sends one command per click. A command that can turn an
+  output on, or that resets, recalls or calibrates, asks you to confirm
+  first.
+- With `script`, it runs a [sequence](sequences.md): a short script of steps.
+  It asks you to confirm unless `variant` is `"instant"`. This is the
+  **Script button** in **Layout and text**.
+
+For a `write` button, `variant` changes how it's pressed:
+
+- `armed`: press, then press again within 3 s.
+- `momentary`: on only while you hold it. Not offered for a command that
+  turns an output on.
+
+```json
+{ "type": "button", "label": "Run", "write": "scope1.run" }
+```
+
+## Show a picture, text or results
+
+| Block | Shows |
+|---|---|
+| `media` | a camera's live view, an instrument's latest capture, or an image or video from a web address |
+| `label` | a line of text. `variant: "note"` makes it a note written in markdown. |
+| `matrix` | test results |
+| `orientation` | which way something points, from roll, pitch and yaw signals |
+
+## Arrange blocks
+
+Containers hold other blocks in `children`:
+
+| Block | Arranges |
+|---|---|
+| `canvas` | blocks on a grid you can pan: the page itself, or the drawing in a P&ID panel |
+| `panel` | blocks in a box with a title. `fill` sets its background colour. |
+| `row` | blocks side by side |
+| `stack` | blocks one above the other (Column in the app) |
+| `grid` | blocks in 2, 3 or 4 columns |
+| `tabs` | panels as tabs, one shown at a time |
+| `table` | readings as the rows of a table |
+
+```json
+{ "type": "panel", "title": "PSU1", "children": [
+  { "type": "readout",  "read": "psu1.1.voltage", "label": "Voltage" },
+  { "type": "setpoint", "read": "psu1.1.voltage_setpoint", "write": "psu1.1.set_voltage", "label": "Set V" },
+  { "type": "toggle",   "read": "psu1.1.output", "write": "psu1.1.set_output", "label": "Output" }
+]}
+```
+
+## Draw a P&ID
+
+A P&ID (piping and instrumentation diagram) is a drawing of your system:
+tanks, pumps, valves, relays and the pipes and wires between them, each part
+showing its live state. Add a P&ID panel from the **P&ID** group, then drop
+parts into it. How to draw and wire one:
+[Piping and electrical diagrams](pid.md).
+
+## Keys in the editor
+
+| Keys | Does |
+|---|---|
+| ⌘Z, ⌘⇧Z | undo, redo |
+| Shift-click | add a block or pipe to the selection |
+| Shift-drag | select everything in a box (in a P&ID, the parts fully inside it) |
+| ⌘C, ⌘X, ⌘V, ⌘D, Delete | copy, cut, paste, duplicate or delete the selection |
+| ⌘A | select every block |
+| R, Shift+R | rotate the selected P&ID part |
+
+You can paste a copied block into another dashboard or tab.
+
+## Signals and formulas
+
+A [signal](concepts.md) is one reading or setting, named by a dot-path:
+`dmm1.voltage`, or `eload1.1.current` (device, channel, signal). Programs
+added as instruments ([how](scripts.md)) work the same way.
+
+Anywhere a block takes a signal, you can write a formula instead:
+
+```text
 eload1.1.voltage * eload1.1.current        # power, in W
 (daq1.3.voltage - 1.25) / 0.005 [°C]       # set the unit in brackets
 pt1.pressure > 300                         # 1 or 0, for alarms
 ```
 
 Formulas support `+ - * / % ^`, comparisons, `sqrt`, `abs`, `min`, `max`,
-`log`, trig, `pi` and `e`. Legends suggest signal names; `guppi catalog` lists them all.
+`log`, trig, `pi` and `e`.
 
-### Design rules
+- Legends suggest signal names. `guppi catalog` lists them all.
+- In a data view, type a formula into the **Channels** search and press
+  Enter to plot it.
+- With several rigs, add the rig's name or id: `psu1.1.voltage@Condor` is
+  that rig's signal.
 
-`guppi push --check` enforces these, naming the block (`--no-lint` skips):
+## The file format
 
-- every graph in a panel whose title names it; at least one graph per page
-- no empty containers or grid rows
-- a readout beside its graph, in the same colour
-- one colour per signal, at most eight colours, at most two readout sizes
-- no static text that looks like a reading
+A dashboard file is JSON. Each block has a `type` and the options above.
 
-Copy from `docs/public/examples/dashboards/reference.json`, its sibling
-templates, and the per-instrument panels in `patterns/`. The
-`guppi-dashboard-design` skill has the full rules.
+- `read` is the signal a block shows.
+- `write` is the command a control calls when you use it.
+- `children` holds the blocks inside a container.
 
-## Draw a P&ID or one-line diagram
+A block styles itself from its signal, so most need only `type`, `read` and
+`label`. Whole dashboards to copy:
+[reference.json](https://github.com/ezzatisawesome/guppi/tree/main/docs/public/examples/dashboards/reference.json),
+the templates beside it, and the per-instrument panels in
+[patterns/](https://github.com/ezzatisawesome/guppi/tree/main/docs/public/examples/dashboards/patterns).
 
-Put parts and `connector`s in a `canvas` inside a `panel`. Leave out
-positions; the board lays it out.
+## Design rules
 
-```json
-{ "id": "dc", "type": "panel", "title": "DC bus", "col": 0, "row": 0, "colSpan": 12, "rowSpan": 6,
-  "children": [{ "id": "dc-canvas", "type": "canvas", "children": [
-    { "id": "psu", "type": "psu", "label": "BATT", "read": "psu1.1.output", "write": "psu1.1.set_output" },
-    { "id": "bus", "type": "header", "label": "DC BUS 28 V", "read": "bus.voltage", "live": "bus.voltage > 24" },
-    { "id": "htr", "type": "equipment", "tag": "HTR", "shape": "box", "label": "Heater", "read": "heater.current" },
-    { "id": "w0", "type": "connector", "from": "psu:+", "to": "bus" },
-    { "id": "w1", "type": "connector", "from": "bus", "to": "htr" }
-  ]}]}
-```
+`guppi push --check` rejects a dashboard file that breaks these, and names
+the block (`--no-lint` skips the check). The app doesn't check, so follow
+them by hand there:
 
-| Group | Parts |
-|---|---|
-| Fluids | `tank`, `pump`, `vacuum_pump`, `filter`, `mfc`, `heat_exchanger`, `valve`, `ball_valve`, `needle_valve`, `solenoid_valve`, `check_valve`, `relief_valve`, `valve_3way`, `regulator`, `orifice`, `quick_disconnect` |
-| Electrical | `switch`, `relay`, `breaker`, `fuse`, `psu`, `eload`, `battery`, `pv_array`, `dcdc`, `meter`, `motor`, `ground` |
-| Gauges | `instrument` (wire its `tap`), `inline_instrument` |
-| Any | `equipment` (`shape: "box"` with a `tag`), `header` (bus or fluid header) |
+- Put every graph in a panel whose title names it, and at least one graph on
+  each page.
+- No empty containers or grid rows.
+- Put a readout beside its graph, in the same colour.
+- One colour per signal, at most eight colours, at most two readout sizes.
+- No fixed text that looks like a reading.
 
-Green is live, dim is dead, amber is caution, red is alarm, plain is unknown.
-Power flows from sources that read on, and flow from running pumps. Both pass
-closed breakers and open valves, and stop at loads.
+The `guppi-dashboard-design` skill has the full rules.
 
-| Option | Effect |
-|---|---|
-| `role` | `source`, `through` or `load` |
-| `live` | a condition that decides the part on its own |
-| `warnMin`, `limitMin`, … | amber near the rig's abort limit, red past it |
-| `alarm`, `caution` | a fault bit or condition |
-| `write` | click to switch; a level opens a value box |
-| `variant: "guarded"` | needs a second click |
-| `colorRules` | `[{"when": "pt1.pressure > 400", "color": "#ef4444"}]`, first match wins |
-
-In the editor, click parts in order to wire a chain. Preview the drawing:
-
-```
-guppi preview board.json --png
-```
-
-The preview and `guppi push --check` fail on overlaps, a line through a part,
-a drawing wider than its panel, or a missing part or terminal. Terminal names
-are in the `guppi-pages` skill. See
-`docs/public/examples/dashboards/template-pid.json`.
-
-## Record and pause
-
-- **Record** saves telemetry to history and survives the rig going offline. A
-  sequence calls `rig.telemetry(true)`.
-- Press `P` to pause the display. Data and recording continue.
-
-## Build a data view
-
-Choose **New ▸ Data view**, then click signals in the **Channels** panel to
-plot them in the selected lane. A data view is a stack of lanes, each a strip
-of time:
-
-| Block | Shows |
-|---|---|
-| `panel` | timeline plot of numeric, on/off, text and log channels |
-| `xy` | one channel against others (I-V curves), with Y1/Y2 and swap |
-| `trace`, `image` | a capture |
-
-Lanes pan and zoom alone or linked. **Go live** returns a lane to now.
-Scroll to zoom, Shift+scroll to move in time. Hover a plot to copy its data as
-CSV or the graph as an image. Rename legend channels with `"aliases"`:
-`{"<rig>.psu1.1.voltage": "VIN"}`.
-**Settings** sets the time zone, decimal places, and auto-save (on by default).
-
-### Rig events
-
-Turn events on from the **rig** tiles in the Channels panel (the file's
-`"events"` list). Runs, phases and results are on by default.
-
-| Event | Shows |
-|---|---|
-| Runs, phases | spans tinted by verdict; phases as dashed lines |
-| Results | measurement pins, red on fail; [`.stream()`](openhtf-authoring-guide.md) a measurement to plot it |
-| Captures | ◆ at the trigger. Click to open; Shift+click for Δ markers or to overlay another ◆ |
-| Notes | Alt+click a marker, Alt+drag a region, or `guppi note` |
-| Recordings, connection | recording spans, offline spans, disconnects |
-
-Add `psu1.log` or `system.log` to a panel to list log lines on the time axis.
-
-### Runs
-
-The **Runs** panel lists runs and recordings, newest first; in a folder, only
-that folder's.
-
-- Filter and group from the column headers.
-- Click a run for its steps, verdict and log. Double-click to move every lane
-  to it.
-- Set a test's data view from its row, right-click › Open in…, or
-  `guppi tests set TEST view=data-views/<name>.json`.
-- The ⋯ menu tags, renames, sets the result (`guppi runs set ID result=pass`),
-  edits times (**Reset times to recorded** undoes) or deletes for good.
-
-### Share a view
-
-Click **Share**, then **Copy link**. Anyone with it sees this layout and time
-windows, read-only, without sign-in; XY plots, traces, images and logs are
-left out. × turns a link off. Pan elsewhere and share again for a new link.
-
-### Read a zoomed-out chart
-
-The line is the bucket mean. The shaded band is the exact min–max, so a wide
-band means zoom in. Zoomed in, and at the live edge, you see raw samples. For
-numbers that matter, export with `guppi runs <id> --bundle` or query
-[the database](data-access.md).
-
-## Build pages as code
+## Build one with an AI agent or as a file
 
 Run `guppi skills install` once, then ask a coding agent, for example, "draw
 the coolant loop as a P&ID". It works with `guppi catalog`, `guppi preview`
-and `guppi push --check` ([pages as files](cli.md#dashboards-and-data-views-as-files)).
-Open pages reload within seconds of a push.
+and `guppi push --check` ([pages as files](cli.md#edit-pages-as-files)).
+Open pages reload within seconds of a push. claude.ai and ChatGPT can build
+dashboards and docs too, through the [connector](cli.md#connect-an-ai-app).
 
 ## Next steps
 
-- [Docs](docs-pages.md): reports with live plots.
-- [Buttons and sequences](sequences.md): scripted buttons.
+- [Dashboards](control.md): make one in the app
+- [Piping and electrical diagrams](pid.md): draw your system
+- [Buttons and sequences](sequences.md): script a button

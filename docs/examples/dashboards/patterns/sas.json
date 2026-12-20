@@ -43,21 +43,21 @@
             "type": "readout",
             "read": "sas1.1.power",
             "label": "Power",
-            "size": "lg"
+            "variant": "large"
           },
           {
             "id": "sas1-v",
             "type": "readout",
             "read": "sas1.1.voltage",
             "label": "Voltage",
-            "size": "md"
+            "variant": "medium"
           },
           {
             "id": "sas1-i",
             "type": "readout",
             "read": "sas1.1.current",
             "label": "Current",
-            "size": "md"
+            "variant": "medium"
           }
         ]
       },

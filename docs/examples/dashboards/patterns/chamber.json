@@ -10,7 +10,7 @@
     "children": [
       {
         "id": "chamber1-graph-plot",
-        "type": "waveform",
+        "type": "plot",
         "read": "chamber1.temperature",
         "reads": [
           "chamber1.humidity"
@@ -47,16 +47,16 @@
             "type": "readout",
             "read": "chamber1.temperature",
             "label": "Temperature",
-            "size": "lg",
-            "accent": "#E6B400"
+            "accent": "#E6B400",
+            "variant": "large"
           },
           {
             "id": "chamber1-h",
             "type": "readout",
             "read": "chamber1.humidity",
             "label": "Humidity",
-            "size": "md",
-            "accent": "#12B5D4"
+            "accent": "#12B5D4",
+            "variant": "medium"
           }
         ]
       },

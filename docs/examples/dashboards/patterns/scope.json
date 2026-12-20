@@ -10,7 +10,7 @@
     "children": [
       {
         "id": "scope1-graph-plot",
-        "type": "waveform",
+        "type": "plot",
         "read": "scope1.1.vpp",
         "window": 60,
         "traces": {
@@ -40,22 +40,22 @@
             "type": "readout",
             "read": "scope1.1.vpp",
             "label": "Ripple",
-            "size": "lg",
-            "accent": "#E6B400"
+            "accent": "#E6B400",
+            "variant": "large"
           },
           {
             "id": "scope1-f",
             "type": "readout",
             "read": "scope1.1.frequency",
             "label": "Frequency",
-            "size": "md"
+            "variant": "medium"
           },
           {
             "id": "scope1-d",
             "type": "readout",
             "read": "scope1.1.duty",
             "label": "Duty",
-            "size": "md"
+            "variant": "medium"
           }
         ]
       },

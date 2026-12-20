@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 660" font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+<style>
+  .t{fill:#fafafa;font-size:17px;font-weight:600;letter-spacing:-0.01em}
+  .l{fill:#8f8f8f;font-size:14.5px}
+  .s{fill:#8f8f8f;font-size:14px}
+  .m{fill:#f2f2f2;font-size:15px;font-family:ui-monospace, Menlo, monospace}
+  .ic{fill:none;stroke:#e8e8e8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .ln{fill:none;stroke:#3d3d3d;stroke-width:1.5}
+  .fl{display:none}
+  @keyframes flow{to{stroke-dashoffset:-32}}
+  .pulse{animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  
+  *{animation:none!important}
+  .cp,.cf,.cm,.dot{display:none}
+</style>
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181818"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+  <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1f1f"/><stop offset="1" stop-color="#151515"/></linearGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="dotglow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1.5L8.5 5 1 8.5z" fill="#5f5f5f"/></marker>
+  <g id="ics" class="ic"><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></symbol><symbol id="i-browser" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6 6.5h.01M8.5 6.5h.01M11 6.5h.01"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M10 12l-2 2 2 2M14 12l2 2-2 2"/></symbol><symbol id="i-sbc" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="1.5"/><rect x="9" y="9.5" width="6" height="6" rx=".6"/><path d="M6 6V4M9 6V4M12 6V4M15 6V4M18 6V4M5.5 16.5h1"/></symbol><symbol id="i-psu" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1.5"/><rect x="4.5" y="7.5" width="8" height="4.5" rx=".6"/><circle cx="16.3" cy="9.7" r="1.4"/><circle cx="19.6" cy="9.7" r="1"/><circle cx="6" cy="15.7" r=".9"/><circle cx="9.5" cy="15.7" r=".9"/></symbol><symbol id="i-scope" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1.5"/><rect x="4" y="7.5" width="11" height="9" rx=".6"/><path d="M5 12.8l1.6-2.6 2 4.4 2-4.4 1.6 2.6H14"/><circle cx="18.5" cy="10" r="1.3"/><circle cx="18.5" cy="14.8" r=".9"/></symbol><symbol id="i-load" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1.5"/><rect x="4.5" y="7.5" width="7" height="4.5" rx=".6"/><path d="M14.5 8v8M17 8v8M19.5 8v8"/><circle cx="6" cy="15.7" r=".9"/><circle cx="9.5" cy="15.7" r=".9"/></symbol><symbol id="i-meter" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><rect x="8.5" y="5" width="7" height="4" rx=".6"/><circle cx="12" cy="14.5" r="3"/><path d="M12 14.5l1.8-1.8M9.5 19.2h.01M14.5 19.2h.01"/></symbol><symbol id="i-nats" viewBox="0 0 24 24"><path d="M4 6h16v10H10l-4 3v-3H4z"/><path d="M8 10h8M8 13h5"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11 7.5h6M11 16.5h6"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol></g>
+</defs>
+<rect x="20.5" y="16.5" width="209" height="59" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.1)"/><path d="M34 17.5H216" stroke="rgba(255,255,255,0.07)"/>
+<use href="#i-psu" x="40" y="33.0" width="26" height="26" class="ic"/><text x="80" y="52.0" class="t">Instruments</text>
+<rect x="20" y="112" width="210" height="72" rx="16" fill="#fff" opacity="0.10" filter="url(#glow)"/><rect x="20.5" y="112.5" width="209" height="71" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.28)"/><path d="M34 113.5H216" stroke="rgba(255,255,255,0.07)"/>
+<use href="#i-sbc" x="40" y="135.0" width="26" height="26" class="ic"/><text x="80" y="145.0" class="t">Rack</text><text x="80" y="165.0" class="s">drives instruments</text>
+<rect x="20.5" y="220.5" width="209" height="71" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.1)"/><path d="M34 221.5H216" stroke="rgba(255,255,255,0.07)"/>
+<use href="#i-nats" x="40" y="243.0" width="26" height="26" class="ic"/><text x="80" y="253.0" class="t">NATS</text><text x="80" y="273.0" class="s">live messages</text>
+<rect x="20" y="328" width="210" height="72" rx="16" fill="#fff" opacity="0.10" filter="url(#glow)"/><rect x="20.5" y="328.5" width="209" height="71" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.28)"/><path d="M34 329.5H216" stroke="rgba(255,255,255,0.07)"/>
+<use href="#i-server" x="40" y="351.0" width="26" height="26" class="ic"/><text x="80" y="361.0" class="t">Hub</text><text x="80" y="381.0" class="s">app + API :8000</text>
+<rect x="20.5" y="436.5" width="209" height="71" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.1)"/><path d="M34 437.5H216" stroke="rgba(255,255,255,0.07)"/>
+<use href="#i-db" x="40" y="459.0" width="26" height="26" class="ic"/><text x="80" y="469.0" class="t">Postgres</text><text x="80" y="489.0" class="s">runs, history</text>
+<rect x="20.5" y="568.5" width="209" height="63" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.1)"/><path d="M34 569.5H216" stroke="rgba(255,255,255,0.07)"/>
+<use href="#i-browser" x="40" y="587.0" width="26" height="26" class="ic"/><text x="80" y="606.0" class="t">Browser</text>
+<path d="M125 110V80" class="ln" marker-end="url(#a)"/><path d="M125 110V80" class="fl"/>
+<path d="M125 186V216" class="ln" marker-end="url(#a)"/><path d="M125 186V216" class="fl"/>
+<text x="139" y="206" class="s">TCP :4222</text>
+<path d="M125 296V324" class="ln" marker-start="url(#a)" marker-end="url(#a)"/><path d="M125 296V324" class="fl"/>
+<path d="M125 404V432" class="ln" marker-end="url(#a)"/><path d="M125 404V432" class="fl"/>
+<path d="M125 566V512" class="ln" marker-end="url(#a)"/><path d="M125 566V512" class="fl"/>
+<text x="139" y="536" class="s">history</text><text x="139" y="554" class="s">:3010</text>
+<path d="M232 588H316V364H234" class="ln" marker-end="url(#a)"/><path d="M232 588H316V364H234" class="fl"/>
+<text x="242" y="356" class="s">HTTP</text><text x="242" y="382" class="s">:8000</text>
+<path d="M232 612H352V256H234" class="ln" marker-end="url(#a)"/><path d="M232 612H352V256H234" class="fl"/>
+<text x="242" y="248" class="s">live data</text><text x="242" y="274" class="s">WS :9222</text>
+</svg>

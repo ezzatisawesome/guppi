@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+<style>
+  .t{fill:#fafafa;font-size:15.0px;font-weight:600;letter-spacing:-0.01em}
+  .l{fill:#8f8f8f;font-size:12.5px}
+  .s{fill:#8f8f8f;font-size:12.0px}
+  .m{fill:#f2f2f2;font-size:12.5px;font-family:ui-monospace, Menlo, monospace}
+  .v{fill:#fafafa;font-size:13px;font-family:ui-monospace, Menlo, monospace}
+  .ln{fill:none;stroke:#9a9a9a;stroke-width:1.5}
+  .ax{fill:none;stroke:rgba(255,255,255,0.18);stroke-width:1}
+  .gr{fill:none;stroke:rgba(255,255,255,0.06);stroke-width:1}
+</style>
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181818"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+  <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1f1f"/><stop offset="1" stop-color="#151515"/></linearGradient>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a9a9a"/></marker>
+</defs>
+<rect x="16.5" y="12.5" width="727" height="275" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/>
+<path d="M90 250.0H700" class="gr"/><text x="80" y="254.0" class="s" text-anchor="end">0</text>
+<path d="M90 197.5H700" class="gr"/><text x="80" y="201.5" class="s" text-anchor="end">25</text>
+<path d="M90 145.0H700" class="gr"/><text x="80" y="149.0" class="s" text-anchor="end">50</text>
+<path d="M90 92.5H700" class="gr"/><text x="80" y="96.5" class="s" text-anchor="end">75</text>
+<path d="M90 40.0H700" class="gr"/><text x="80" y="44.0" class="s" text-anchor="end">100</text>
+<text x="90.0" y="270" class="s" text-anchor="middle">0 V</text>
+<text x="212.0" y="270" class="s" text-anchor="middle">1 V</text>
+<text x="334.0" y="270" class="s" text-anchor="middle">2 V</text>
+<text x="456.0" y="270" class="s" text-anchor="middle">3 V</text>
+<text x="578.0" y="270" class="s" text-anchor="middle">4 V</text>
+<text x="700.0" y="270" class="s" text-anchor="middle">5 V</text>
+<path d="M90 40V250H700" class="ax"/>
+<text x="80" y="28" class="s" text-anchor="end">psi</text>
+<path d="M90 82.0H700" fill="none" stroke="#e5484d" stroke-width="1.2" stroke-dasharray="5 4"/><text x="100" y="74.0" class="s" style="fill:#e5484d">Fail above 80 psi (3.7 V)</text>
+<path d="M151.0 250.0L639.0 40.0" fill="none" stroke="#fafafa" stroke-width="2"/>
+<circle cx="151.0" cy="250.0" r="4" fill="#fafafa"/><text x="201.0" y="246.0" class="v" text-anchor="start">0.5 V = 0 psi</text>
+<circle cx="395.0" cy="145.0" r="4" fill="#fafafa"/><text x="407.0" y="149.0" class="v" text-anchor="start">2.5 V = 50 psi</text>
+<circle cx="639.0" cy="40.0" r="4" fill="#fafafa"/><text x="627.0" y="44.0" class="v" text-anchor="end">4.5 V = 100 psi</text>
+<text x="480.4" y="197.5" class="m" text-anchor="start">(daq1.ai0 - 0.5) * 25</text>
+</svg>

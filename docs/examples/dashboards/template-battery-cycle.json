@@ -17,7 +17,7 @@
         "children": [
           {
             "id": "bms1-graph-plot",
-            "type": "waveform",
+            "type": "plot",
             "read": "bms1.pack.voltage",
             "reads": [
               "bms1.pack.current"
@@ -54,16 +54,16 @@
                 "type": "readout",
                 "read": "bms1.pack.voltage",
                 "label": "Voltage",
-                "size": "lg",
-                "accent": "#E6B400"
+                "accent": "#E6B400",
+                "variant": "large"
               },
               {
                 "id": "bms1-i",
                 "type": "readout",
                 "read": "bms1.pack.current",
                 "label": "Current",
-                "size": "md",
-                "accent": "#12B5D4"
+                "accent": "#12B5D4",
+                "variant": "medium"
               }
             ]
           },
@@ -76,16 +76,16 @@
                 "type": "readout",
                 "read": "bms1.pack.soc",
                 "label": "SoC",
-                "size": "md"
+                "variant": "medium"
               },
               {
                 "id": "bms1-t",
                 "type": "readout",
                 "read": "bms1.pack.temperature",
                 "label": "Temp",
-                "size": "md",
                 "warnMax": 45,
-                "limitMax": 55
+                "limitMax": 55,
+                "variant": "medium"
               }
             ]
           }

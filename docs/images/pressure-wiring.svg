@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+<style>
+  .t{fill:#fafafa;font-size:15.0px;font-weight:600;letter-spacing:-0.01em}
+  .l{fill:#8f8f8f;font-size:12.5px}
+  .s{fill:#8f8f8f;font-size:12.0px}
+  .m{fill:#f2f2f2;font-size:12.5px;font-family:ui-monospace, Menlo, monospace}
+  .v{fill:#fafafa;font-size:13px;font-family:ui-monospace, Menlo, monospace}
+  .ln{fill:none;stroke:#9a9a9a;stroke-width:1.5}
+  .ax{fill:none;stroke:rgba(255,255,255,0.18);stroke-width:1}
+  .gr{fill:none;stroke:rgba(255,255,255,0.06);stroke-width:1}
+</style>
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181818"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+  <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1f1f"/><stop offset="1" stop-color="#151515"/></linearGradient>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a9a9a"/></marker>
+</defs>
+<rect x="16.5" y="40.5" width="184" height="220" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><path d="M32 41.5H184" stroke="rgba(255,255,255,0.07)"/><text x="108.0" y="76" class="t" text-anchor="middle">5 V supply</text><text x="108.0" y="96" class="l" text-anchor="middle">a bench supply</text>
+<rect x="170.4" y="138" width="21.6" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="181.2" y="154.5" class="m" text-anchor="middle">+</text><circle cx="200" cy="150" r="3.5" fill="#fafafa"/>
+<rect x="170.4" y="194" width="21.6" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="181.2" y="210.5" class="m" text-anchor="middle">−</text><circle cx="200" cy="206" r="3.5" fill="#fafafa"/>
+<rect x="288.5" y="40.5" width="184" height="220" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><path d="M304 41.5H456" stroke="rgba(255,255,255,0.07)"/><text x="380.0" y="76" class="t" text-anchor="middle">Pressure sensor</text><text x="380.0" y="96" class="l" text-anchor="middle">0–100 psi, 0.5–4.5 V</text>
+<rect x="296" y="138" width="21.6" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="306.8" y="154.5" class="m" text-anchor="middle">+</text><circle cx="288" cy="150" r="3.5" fill="#fafafa"/>
+<rect x="296" y="194" width="21.6" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="306.8" y="210.5" class="m" text-anchor="middle">−</text><circle cx="288" cy="206" r="3.5" fill="#fafafa"/>
+<rect x="404.4" y="138" width="59.6" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="434.2" y="154.5" class="m" text-anchor="middle">signal</text><circle cx="472" cy="150" r="3.5" fill="#fafafa"/>
+<rect x="442.4" y="194" width="21.6" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="453.2" y="210.5" class="m" text-anchor="middle">−</text><circle cx="472" cy="206" r="3.5" fill="#fafafa"/>
+<rect x="560.5" y="40.5" width="184" height="220" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><path d="M576 41.5H728" stroke="rgba(255,255,255,0.07)"/><text x="652.0" y="76" class="t" text-anchor="middle">DAQ</text><text x="652.0" y="96" class="l" text-anchor="middle">USB-1608G</text>
+<rect x="568" y="138" width="44.4" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="590.2" y="154.5" class="m" text-anchor="middle">CH0H</text><circle cx="560" cy="150" r="3.5" fill="#fafafa"/>
+<rect x="568" y="194" width="44.4" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="590.2" y="210.5" class="m" text-anchor="middle">AGND</text><circle cx="560" cy="206" r="3.5" fill="#fafafa"/>
+<text x="652" y="244" class="s" text-anchor="middle">reads as daq1.ai0</text>
+<path d="M204 150L284 150" class="ln" marker-end="url(#a)"/><text x="244.0" y="140" class="s" text-anchor="middle">power</text>
+<path d="M204 206L284 206" class="ln"/><text x="244.0" y="196" class="s" text-anchor="middle">ground</text>
+<path d="M476 150L556 150" class="ln" marker-end="url(#a)"/><text x="516.0" y="140" class="s" text-anchor="middle">signal</text>
+<path d="M476 206L556 206" class="ln"/><text x="516.0" y="196" class="s" text-anchor="middle">ground</text>
+</svg>

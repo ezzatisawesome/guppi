@@ -1,0 +1,111 @@
+{
+  "kind": "dashboard",
+  "id": "battery-stand",
+  "title": "Battery test stand",
+  "root": {
+    "id": "root",
+    "type": "canvas",
+    "children": [
+      {
+        "id": "power",
+        "type": "panel",
+        "title": "Battery test stand",
+        "col": 0,
+        "row": 0,
+        "colSpan": 12,
+        "rowSpan": 7,
+        "children": [
+          {
+            "id": "power-canvas",
+            "type": "canvas",
+            "children": [
+              {
+                "id": "psu",
+                "type": "psu",
+                "label": "PSU",
+                "read": "psu1.1.output",
+                "write": "psu1.1.set_output"
+              },
+              {
+                "id": "k1",
+                "type": "breaker",
+                "label": "K1",
+                "read": "daq1.relay1",
+                "write": "daq1.set_relay1"
+              },
+              {
+                "id": "bus",
+                "type": "header",
+                "label": "DC BUS",
+                "read": "psu1.1.voltage"
+              },
+              {
+                "id": "k2",
+                "type": "breaker",
+                "label": "K2",
+                "read": "daq1.relay2",
+                "write": "daq1.set_relay2"
+              },
+              {
+                "id": "k3",
+                "type": "breaker",
+                "label": "K3",
+                "read": "daq1.relay3",
+                "write": "daq1.set_relay3"
+              },
+              {
+                "id": "pack",
+                "type": "battery",
+                "label": "PACK",
+                "read": "bms1.pack_voltage"
+              },
+              {
+                "id": "load",
+                "type": "eload",
+                "label": "LOAD",
+                "read": "eload1.1.output",
+                "write": "eload1.1.set_output"
+              },
+              {
+                "id": "w1",
+                "type": "connector",
+                "from": "psu",
+                "to": "k1"
+              },
+              {
+                "id": "w2",
+                "type": "connector",
+                "from": "k1",
+                "to": "bus"
+              },
+              {
+                "id": "w3",
+                "type": "connector",
+                "from": "bus",
+                "to": "k2"
+              },
+              {
+                "id": "w4",
+                "type": "connector",
+                "from": "bus",
+                "to": "k3"
+              },
+              {
+                "id": "w5",
+                "type": "connector",
+                "from": "k2",
+                "to": "pack"
+              },
+              {
+                "id": "w6",
+                "type": "connector",
+                "from": "k3",
+                "to": "load"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

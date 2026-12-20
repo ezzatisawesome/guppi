@@ -1,7 +1,59 @@
-# Writing tests
+# Write a test
 
-A Guppi test is a plain OpenHTF file in the rig's workspace under `tests/`.
-For the run loop itself, see [How a test runs](how-a-test-runs.md).
+A test is a short Python file in the rig's `tests/` folder: it sets your
+instruments, measures, and checks each value against its limits. You don't have
+to write it yourself: [an AI agent can write it](#have-an-ai-agent-write-it) from a
+sentence like "check the 5 V rail stays between 4.9 and 5.1 V".
+
+## Test, button or script?
+
+| Use | When | Pass/fail |
+|---|---|---|
+| Test | A check you rerun, with limits on each value | Yes: PASS when every value is inside its limits |
+| [Button](sequences.md) | Steps run from a dashboard, written in JavaScript | A result (PASS, FAIL, ERROR, ABORTED), but no limits |
+| [Your own Python program](scripts.md) | Code that runs all the time and shows up on the Devices page | No |
+| [A Python script](python.md) | One-off steps from your laptop | No |
+
+## The loop
+
+![Write, check, upload, run, read the verdict, then change and repeat](images/test-loop.svg)
+
+You need a rig ([Get started](getting-started.md)) and the `guppi` command. On
+the rig's box (the computer your instruments plug into) you have it; on your laptop, install it first
+([The CLI on another machine](install.md#the-cli-on-another-machine)), then run
+`guppi use bench.local`. Write `check_rail.py` ([the smallest test](#1-write-the-smallest-test)) or
+[have an AI agent write it](#have-an-ai-agent-write-it), then:
+
+```
+guppi test check check_rail.py     # check it; powers nothing
+guppi put check_rail.py tests/check_rail.py
+guppi run check_rail               # PASS or FAIL, and a link
+```
+
+Check before you upload: an upload replaces the rig's copy and isn't checked.
+On the rig's box, save straight to `~/guppi-workspace/tests/` and skip the
+upload. `guppi catalog psu1 --docs` lists every call `psu` accepts. In the
+test, the instrument with id `psu1` is `plugs.PSU1`. Change the
+limits (the `@htf.measures` lines) and repeat; every run stacks under the test
+in the app's **Folders** panel.
+
+## Have an AI agent write it
+
+Any AI coding agent that can run commands (Claude Code, Codex, Cursor, …) can
+write, check and run a test through the `guppi` CLI.
+
+1. Give it Guppi's skills, the instructions it reads: `guppi skills install`
+   puts them where Claude Code looks; `guppi skills install --dir <folder>`
+   puts them where your agent looks.
+2. Ask, for example: "Write a Guppi test that sets psu1 to 5 V, 1 A limit, and
+   checks the output is 4.9–5.1 V, then run it."
+
+The agent finds the names, checks and uploads the file ([the loop](#the-loop)).
+Before any run that powers hardware it should show you the steps and limits and
+wait for your go.
+
+To fix a failing test, ask: "Run 69958239 failed; find out why and fix the
+test." The agent reads the run's log and data, then edits and re-checks the file.
 
 ## 1. Write the smallest test
 
@@ -13,6 +65,7 @@ from guppi import plugs
 @htf.plug(psu=plugs.PSU1)
 @htf.measures(htf.Measurement("vout").with_units(units.VOLT).in_range(4.9, 5.1))
 def check_rail(test, psu):
+    psu.set_current(1, 0.5)    # channel 1; current limit first
     psu.set_voltage(1, 5.0)
     psu.set_output(1, True)
     test.measurements.vout = psu.measure_voltage(1)
@@ -20,18 +73,29 @@ def check_rail(test, psu):
 test = htf.Test(check_rail)
 ```
 
-1. **Define one module-level `htf.Test`.** The rack runs it; don't call
+Each function is one step of the test (OpenHTF calls it a **phase**), shown as
+one bar in the Runs panel.
+
+1. **Define one module-level `htf.Test`.** The rack (Guppi's program on the
+   rig's box) runs it; don't call
    `execute()`. `htf.PhaseGroup`, `htf.Subtest`, `PhaseOptions` and
    `test.configure(...)` all work.
 2. **Bind hardware with `@htf.plug(name=plugs.DEVICE_ID)`.** `id: psu1` in
    `rig_config.yml` is `plugs.PSU1`.
 3. **Declare limits in `@htf.measures`.** The Runs panel shows them from the start.
 
-`guppi test check tests/check_rail.py` checks the file (and, with a rig
+`guppi test check check_rail.py` checks the file (and, with a rig
 reachable, every plug and path); `guppi run check_rail` runs it.
 
-### Loading rules
+### Rules the rack enforces
 
+- A phase times out after 3 minutes and later phases are skipped. Raise it
+  with `@htf.PhaseOptions(timeout_s=...)`.
+- A declared measurement left unset fails its phase.
+- `test.logger.info(...)` writes the test's log.
+- One phase per channel: put `@htf.PhaseOptions(name="check_ch{ch}")` on
+  `def check_ch(test, psu, ch)`, then
+  `htf.Test(check_ch.with_args(ch=1), check_ch.with_args(ch=2))`. Measurement names take `{ch}` too.
 - The rack loads the module before anything is energized: keep module-level
   code free of side effects, or a failure there fails the run at start.
 - `__file__` is the script's path; build data paths from `Path(__file__).parent`
@@ -42,54 +106,57 @@ reachable, every plug and path); `guppi run check_rail` runs it.
 
 ## 2. Use a plug
 
-A plug is the live, connected driver: `psu.set_voltage(1, 5.0)`.
+A plug is the instrument, handed to your test step already connected. `@htf.plug(psu=plugs.PSU1)` hands the
+device with id `psu1` (uppercased) to the phase as `psu`; then
+`psu.set_voltage(1, 5.0)`.
 `guppi catalog psu1 --docs` lists its methods and setup order.
 
 - **Devices are long-lived.** State persists into the next phase and run; Guppi
   never disconnects between phases.
-- **A plug binds at first use**, so a test loads while its DUT is unpowered.
+- **A plug connects on first use**, so the file loads even when the board under
+  test (the DUT) is off.
 - **Every write is read back.** A value that didn't take raises
   `SetpointMismatch` or `ReadbackMismatch` within about a second.
 - **Nothing switches mode for you.** Call `load.set_mode(ch, "CC")` before
   `load.set_current(...)`; a setting for another mode is refused.
-- **`measure_*` returns the newest streamed reading** taken after the device's
-  last command, else queries. `fresh=True` waits for a newer one:
-  `psu.measure("1.current", fresh=True)`.
+- **`measure_*` returns the newest streamed reading** if it came after the
+  device's last command; otherwise it queries the instrument. To ask the
+  instrument now, use `rig.read("psu1.1.current")`; to wait for the next new
+  reading, `rig.wait_for("psu1.1.current")`.
 
-A [script on the rig](scripts.md) is a plug too: settings and buttons are
+An instrument added with your own program ([how](scripts.md)) is a plug too: settings and buttons are
 methods (`plugs.PRESSURE_CTRL.vent(seconds=1)`), readings are paths.
 
 ## 3. The `guppi` API
 
-Import everything from `guppi`. Off the rack, `sleep` is `time.sleep`,
+Import everything from `guppi`. Run outside Guppi (plain `python`), `sleep` is `time.sleep`,
 `param` returns its default, and helpers that act on the run raise `RuntimeError`.
+The ones you'll use most:
 
-| Name | What it does |
-|---|---|
-| `plugs.PSU1`, … | The plug for each rig device, by config id. |
-| `sleep(s)` | `time.sleep` that a stop interrupts. Use it for every wait. |
-| `param(name, default)` | A run parameter, read at module level: `CH = param("ch", 1)`, set with `--param ch=2`. An unknown `--param` fails the start. |
-| `prompt(text, kind="confirm", timeout_s=None)` | Ask the operator (§5). |
-| `safe_shutdown(only=None)` | Safe-state outputs mid-run: all, a device, an output (`"psu3.2"`), a list, or `"run"` (devices the script bound). Raises `DeEnergizeError` if one stays on. |
-| `arm_guard(path, op, threshold, min_duration=0.0, scope="run", stale_s=None)` / `disarm_guard(ids)` | Arm an abort limit on any signal (§6), returning ids; disarm early. |
-| `require(path, value, timeout_s=10.0, reason=None)` | Wait for a fresh reading equal to `value`. Raises `RequirementError`. |
-| `require_flow(path, minimum, timeout_s=10.0, reason=None)` | Same, for `abs(value) >= minimum`. Call it after every turn-on. |
-| `wait_until(path, predicate, timeout=10.0, interval=0.2)` | Read until `predicate(value)`. Raises `TimeoutError`. |
-| `wait_fresh(path, timeout=10.0)` / `reading(path)` | First reading streamed after the call / newest as `{value, t, age_s}`. |
-| `actuate(cap, params=None, readback=None, expect=None, timeout_s=2.0, **kw)` | Write and read back: `actuate("dut1.P0_0.set_value", enabled=True, readback="dut1.P0_0.value")`. `actuate(setting_path, value)` acts like `guppi set`. |
-| `reconnect_now(device, timeout=15.0)` | Reconnect now, e.g. after powering its supply. `False` on timeout. |
-| `grid(**axes)` / `sweep(...)` | Build and run a setpoint matrix (§8). |
-| `hold(s, sample_fn=None, period_s=1.0)` | Hold `s` seconds, sampling; `.summary()` gives mean/min/max. |
-| `progress(done, total, unit="steps")` | Report loop progress so the run warns before `timeout_s`. |
-| `capture_artifact(path, waveform, phase=None)` | Store a uniform series with the run (§7). |
-| `note(text, t=None)` | Pin a note to the rig's timeline. |
-| `stream(measurement)` | Also plot a measurement as `test.<name>` (same as `.stream()`); only for a real time series. |
+- `plugs.PSU1`: the plug for the rig device with id `psu1`.
+- `rig.read(path)`, `rig.set(path, value)`, `rig.send(path, …)`: read, change
+  or press anything by name, the same as in a [script](python.md).
+- `rig.wait_for(path, above=…, reason=…)`: wait for a new reading that meets a
+  condition (`above`, `below`, `equals`, `at_least`). With a `reason`, a wrong
+  reading fails the test.
+- `sleep(s)`: a wait that a stop can interrupt. Use it for every wait.
+- `prompt(text)`: ask the operator ([§5](#5-ask-the-operator)).
+- `arm_guard(path, op, threshold)`: an abort limit on any signal ([§6](#6-stay-safe)).
+- `param(name, default)`: a run parameter, set with `guppi run … --param name=value`.
+
+Every other helper (`rig.hold`, `rig.note`, `safe_shutdown`, …) and its
+signature: [Python API](python-api.md).
 
 ## 4. Measure a value
 
 Declare the limit in the decorator; assign the value in the body.
 
 ```python
+import openhtf as htf
+from openhtf.util import units
+from guppi import plugs
+
+@htf.plug(psu=plugs.PSU1)
 @htf.measures(
     htf.Measurement("vout").with_units(units.VOLT).in_range(4.9, 5.1),
     htf.Measurement("recovered").equals(True),
@@ -110,39 +177,72 @@ def characterize(test, psu):
 `prompt()` blocks until someone answers in the CLI or the Runs panel.
 
 ```python
+from guppi import prompt
+
 prompt("Confirm the DUT is bolted to the cold plate")         # → True
 soc = prompt("Enter the measured pack SoC (%)", kind="input") # → the string
 prompt("Trigger the transient, then continue", kind="action") # → True
 ```
 
-Prompt only when a human must act. `timeout_s` raises `TimeoutError`.
+`confirm` and `action` only ever return `True`. For a question with a yes
+or no answer, use `kind="yesno"`: it returns `True` or `False`. To stop on a
+"no", raise:
+
+```python
+if not prompt("Is the board connected?", kind="yesno"):
+    raise RuntimeError("operator: board not connected")  # ERROR; outputs go off
+```
+
+Prompt only when a human must act.
+`timeout_s` raises `TimeoutError`. To record the board under test, don't prompt
+for its serial: pass `--serial` or scan it into the run pill
+([The board's serial](how-a-test-runs.md#the-boards-serial)).
 
 ## 6. Stay safe
 
-| Layer | Mechanism | Where |
+Guppi is safe by default:
+
+- **Every output turns off when a run ends**, however it ends, and Guppi checks it.
+  Chambers, heaters, gas flow and vacuum stay on after a pass or fail and go safe
+  on an abort (`safe_at` in `rig_config.yml` changes that).
+- **Set the current limit first** in every step that powers something.
+- **Add an abort limit** for anything that must never go past a value; it stops the run.
+
+The details:
+
+| Protection | What it does | Where |
 |---|---|---|
-| L0 | The instrument's own current, OCP and OVP limits | First in the phase, or `rig_config.yml` |
-| L1 | Abort limit: trips, safe-states the bench, ends the run | `safety.abort_limits`, or `arm_guard()` |
-| L2 | Safe state when the run ends, however it ends | Automatic |
+| Instrument limit | The instrument's own current limit, OCP and OVP | Set first in the step |
+| Abort limit | Trips, makes the bench safe, ends the run | `safety.abort_limits`, or `arm_guard()` |
+| Off at the end | Every output off when the run ends, however it ends | Automatic |
 
 ```python
+import openhtf as htf
+from guppi import arm_guard, plugs, sleep
+
 @htf.plug(psu=plugs.PSU1)
 @htf.measures(htf.Measurement("peak_current"))
 def stress(test, psu):
-    psu.set_current(1, 5.0)                                   # L0
-    arm_guard("psu1.1.current", ">", 5.5, min_duration=0.2)  # L1
+    psu.set_current(1, 5.0)                                   # instrument limit
+    arm_guard("psu1.1.current", ">", 5.5, min_duration=0.2)  # abort limit
     psu.set_voltage(1, 5.0)
     psu.set_output(1, True)
     sleep(0.5)
     test.measurements.peak_current = psu.measure_current(1)
 ```
 
-No `try`/`finally` needed: at run end the rack turns every output off in the
-bench's order and reads it back; one left on fails the run (`outputs_left_on`).
-A pass or fail leaves `safe_at: abort` actuators (chambers, gas flow) as they
-are. Nothing powers down between phases.
+A guard works on any signal and either direction. To stop when a battery
+sags: `arm_guard("bat.voltage", "<", 3.0, min_duration=0.5)`.
 
-- Mid-run power-down: `safe_shutdown(only=...)`. Read the DUT before it.
+Outputs need no `try`/`finally` (threads and sockets you start still do): at
+run end the rack turns every output off in the
+rig's order and reads it back; one left on fails the run (`outputs_left_on`).
+Actuators marked `safe_at: abort` in `rig_config.yml` (chambers, gas flow)
+stay as they are after a pass or fail; only an abort makes them safe. Nothing powers down between phases.
+
+- Mid-run power-down: `safe_shutdown(only="psu1")`. `only` takes a device id, an
+  output (`"psu1.2"`), a list of those, or `"run"` (every device this test
+  uses). Read the DUT before it.
 - Use `sleep()`, not `time.sleep()`: a stop can't interrupt a blocking call. A
   phase still running 10 s after a stop gets the rig de-energized.
 - Guards disarm at run end (`scope="phase"`: phase end). A trip latches until
@@ -152,7 +252,17 @@ are. Nothing powers down between phases.
 - A source in current limit below half its setpoint for 1 s trips the rig
   ([`short_guard`](rig-config.md#devices)).
 
-A power loss bypasses all software, so L0 limits are not optional.
+A power loss bypasses all software, so instrument limits are not optional.
+
+To cap a supply for everyone, tests and clicks in the app alike, give the device
+`channel_limits` in `rig_config.yml`, one entry per output; Guppi refuses any
+setting above them:
+
+```yaml
+    - id: psu1
+      type: SimPSU
+      channel_limits: [{ voltage_max: 6.0, current_max: 1.0 }]
+```
 
 ## 7. Capture fast signals
 
@@ -161,15 +271,26 @@ return duplicates. For transients, inrush or ripple, capture on the instrument
 and read the trace back once.
 
 ```python
+import openhtf as htf
+from guppi import plugs
+
 @htf.plug(scope=plugs.SCOPE1)
 def capture_transient(test, scope):
-    scope.wait_for_trigger(10)
+    scope.arm()                                        # single shot
+    assert scope.wait_for_trigger(10)["triggered"], "scope never triggered"
     scope.capture_waveform(1, max_points=100_000)
 ```
 
 Scope-plug captures (`capture_waveform`, `capture_screenshot`) are kept with the
 run, placed at the trigger. `scope.verify_channel(ch, expected_v)` checks a
-channel reads a known voltage first; a 10x miss is the probe setting.
+channel reads a known voltage first: it returns the reading, or stops the test
+with the likely cause (a 10x miss means the probe setting in the scope is wrong).
+
+A DC level needs no trigger: read the scope's own measurement, the same name on
+every make. Tick `1.vavg` (channel 1's mean) in the scope's **Readings** grid
+once, or list it under the scope's `measurements` in `rig_config.yml`
+([all names](rig-config.md#scope-measurements)), then in the test:
+`test.measurements.vrail = scope.measure("1.vavg")`.
 
 For any other series, `capture_artifact` takes
 `{"v": [floats], "sample_rate": float, "t0": float, "unit": "V"}` (`t0`, `unit`
@@ -179,92 +300,69 @@ length. No `"v"` raises `KeyError`. One series per metric.
 ## 8. Sweeps and resume
 
 ```python
+import openhtf as htf
+from openhtf.util import units
+from guppi import capture_artifact, plugs, progress, rig, sleep
+
 @htf.plug(psu=plugs.PSU1, load=plugs.LOAD1)
 @htf.measures(htf.Measurement("vout_min").with_units(units.VOLT).in_range(4.9, 5.1))
 def characterize(test, psu, load):
-    rows = sweep(
-        grid(vin=[20, 28, 36], iout=[0.5, 1.0]),   # first axis outer
-        apply=lambda p: (psu.set_voltage(1, p["vin"]), load.set_current(1, p["iout"])),
-        measure=lambda p: {"vout": psu.measure_voltage(1)},
-        settle_s=0.2,
-    )
-    vout = [r["values"]["vout"] for r in rows]
-    capture_artifact("sweep.characterize.vout",   # multi-axis grid: x is the row index
+    psu.set_current(1, 2.0)                        # limit first
+    psu.set_voltage(1, 20)                         # the first point, before turning on
+    load.set_mode(1, "CC")                         # nothing switches mode for you
+    psu.set_output(1, True)
+    load.set_output(1, True)
+    points = [(vin, iout) for vin in [20, 28, 36] for iout in [0.5, 1.0]]
+    vout = []
+    for i, (vin, iout) in enumerate(points):
+        psu.set_voltage(1, vin)
+        load.set_current(1, iout)
+        sleep(0.2)                                 # let it settle
+        v = rig.wait_for("load1.1.voltage")         # the board's output
+        vout.append(v)
+        rig.note(f"vin={vin} V, iout={iout} A: vout={v:.3f} V")
+        progress(i + 1, len(points))
+    capture_artifact("sweep.characterize.vout",   # x is the point number
                      {"v": vout, "sample_rate": 1.0, "unit": "V"}, phase="characterize")
     test.measurements.vout_min = min(vout)
 ```
 
-- `sweep` returns `[{point, values, t_ms}, ...]`. `on_point=(point, values)`
-  runs after each point; return `False` to stop.
-- Each point is recorded as it completes, so a stop keeps every point; an
-  end-of-phase `capture_artifact` exists only if the phase finishes. Every key
-  in a point dict is stored: keep bookkeeping out.
+- A sweep is a plain `for` loop: set, `sleep` to settle, read. `rig.note` puts
+  each point on the timeline as it completes, so a stop keeps every point; an
+  end-of-phase `capture_artifact` exists only if the phase finishes.
+- `progress(i, n)` shows how far along the run is.
+- To average each point over 2 s, read
+  `rig.hold(2, "load1.1.voltage").summary()["load1.1.voltage_mean"]` in place of
+  `rig.wait_for`.
 - 1-D sweep: set the artifact's axis with `t0` and `sample_rate`
-  (`t0=20, sample_rate=1/20` for 20, 40, … 100).
-- **Timeout:** OpenHTF times a phase out after 180 s and skips later phases.
-  Size it above the worst case: `@htf.PhaseOptions(timeout_s=N_POINTS * PER_POINT_BUDGET_S + 900)`.
+  (`t0` is the first setpoint, `sample_rate` is 1/step: `t0=20, sample_rate=1/20`
+  gives 20, 40, … 100).
+- **Timeout:** size it above the worst case:
+  `@htf.PhaseOptions(timeout_s=N_POINTS * PER_POINT_BUDGET_S + 900)`.
 - **Multi-hour runs:** drivers don't retry. A transport timeout raises
   `VisaIOError`, a rejected value `ValueError`. Retry once after a short delay
   (never on `ValueError`), record NaN for a failed read, and raise after about
   five consecutive failures.
 - **Resume:** `guppi run <name> --resume-from <phase>` runs from that top-level
-  phase on, as a new execution. Make each phase start from, or re-establish,
+  phase on, as a new run. Make each phase start from, or re-establish,
   the state the previous one left.
 
-## 9. Drive an MP4300 solar array simulator
-
-The `KeysightMP4300` driver makes each installed module a PV-curve channel;
-`guppi catalog sas1 --docs` lists every method.
-
-| Model | V max | I max | P max | Sink max |
-|---|---|---|---|---|
-| MP4361A | 160 V | 10 A | 1000 W | −10 A |
-| MP4362A | 130 V | 8 A | 1000 W | −0.5 A (source only) |
-| MP4351A | 160 V | 10 A | 1400 W | −10 A |
-| MP4352A | 80 V | 20 A | 1400 W | −20 A (unconfirmed) |
-
-Modules are detected with `*RDT?` at connect; `module_limits` in `rig_config.yml` overrides.
-
-- **Setup order:** mode, `set_sas_bandwidth` (match the DUT's input stage, or
-  the loop can oscillate), curve, `set_ocp`/`set_ovp` (OCP in SAS mode only),
-  `set_power_limit` (frame power past FPL drops every output), output.
-  `set_diode_mode` resets the module: set it during setup. Guard
-  `arm_guard("sas1.frame_faulted", ">=", 1)`.
-- **Curves:** `set_sas_curve(ch, SasCurve(voc, isc, vmp, imp))`
-  (`from devices.psu.keysight_mp4300 import SasCurve`) raises `ValueError`
-  before writing on a negative value, `vmp > voc`, `imp > isc`, `isc` below
-  max(0.1 % of module I max, 10 mA), or past module limits, and raises after
-  writing if the mainframe rejects it. Only the mainframe checks
-  `0.01 ≤ (isc − imp) / (voc − vmp) ≤ 4.153892` A/V and `imp > isc × (1 − vmp / voc)`.
-- **Irradiance:** program a full-sun curve once, then sweep
-  `set_current_scale(ch, pct)` (100 % = 1000 W/m², settle ~0.3 s for SAS plus
-  MPPT re-track); `set_voltage_scale` models temperature. Scales take 1–100 %;
-  turn the output off for zero. Below `1 / ((isc − imp) / (voc − vmp))` percent
-  the mainframe keeps the old curve.
-- **Trips latch** across runs while `output` still reads 1. Check
-  `protection_tripped` before turn-on; `clear_output_protection(ch)` clears
-  OVP, OCP and OT (`FLT` needs a power cycle). Guard `thermal_margin_c` on long
-  full-power runs.
-- `wait_operation_complete()` waits out the ~100 ms settle;
-  `get_actual_sas_curve(ch)` returns the curve the mainframe realised.
-- **Timed profiles:** sleep to an absolute deadline so write latency doesn't
-  add up: `sleep(max(0.0, t0 + (k + 1) * STEP_S - time.monotonic()))`. A curve
-  reprogram costs several round trips: on a Pi with two channels, use 5 s steps.
-
-## 10. Avoid silent failures
+## 9. Avoid silent failures
 
 - **Power up source, DUT, sink.** The rack tears down in reverse.
 - **Set every instrument setting you depend on.** A front-panel current limit
   folds back the supply without an error; a load's Von, slew rates and
   protection are unknown until set.
-- **Prove the stimulus by measurement:** `require_flow` after turn-on;
-  `require` or `wait_until` instead of fixed sleeps.
+- **Prove the stimulus by measurement:** wait for the reading instead of a
+  fixed sleep. After `psu.set_output(1, True)`:
+  `rig.wait_for("psu1.1.current", at_least=0.05, reason="board drawing current")`.
 - **Nothing happens and nothing errors?** Check upstream: supply, limit, mode,
   readbacks, then the DUT.
 
 ## Next steps
 
-- [How a test runs](how-a-test-runs.md): run, watch and read the verdict.
-- [Instrument drivers](drivers.md): the driver layer behind each plug.
-- [Configuring your rig](rig-config.md): device ids and abort limits.
+- [Example tests](https://github.com/ezzatisawesome/guppi/tree/main/docs/public/examples/tests) to copy: a rail check and a sweep.
+- [Run a test](how-a-test-runs.md): run, watch and read the verdict.
+- [Write a driver](drivers.md): the code behind each plug.
+- [Configure your rig](rig-config.md): device ids and abort limits.
 - [CLI reference](cli.md): `guppi run`, `--step`, `--resume-from`.

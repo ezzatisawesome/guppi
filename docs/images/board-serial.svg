@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+<style>
+  .t{fill:#fafafa;font-size:15.0px;font-weight:600;letter-spacing:-0.01em}
+  .l{fill:#8f8f8f;font-size:12.5px}
+  .s{fill:#8f8f8f;font-size:12.0px}
+  .m{fill:#f2f2f2;font-size:12.5px;font-family:ui-monospace, Menlo, monospace}
+  .v{fill:#fafafa;font-size:13px;font-family:ui-monospace, Menlo, monospace}
+  .ln{fill:none;stroke:#9a9a9a;stroke-width:1.5}
+  .ax{fill:none;stroke:rgba(255,255,255,0.18);stroke-width:1}
+  .gr{fill:none;stroke:rgba(255,255,255,0.06);stroke-width:1}
+</style>
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181818"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+  <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1f1f"/><stop offset="1" stop-color="#151515"/></linearGradient>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a9a9a"/></marker>
+</defs>
+<rect x="16.5" y="40.5" width="184" height="220" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><path d="M32 41.5H184" stroke="rgba(255,255,255,0.07)"/><text x="108.0" y="76" class="t" text-anchor="middle">Your board</text><text x="108.0" y="96" class="l" text-anchor="middle">on USB serial</text>
+<text x="36" y="124" class="l">prints</text><text x="36" y="150" class="v">V=3.31 I=0.120</text><text x="36" y="186" class="l">reads</text><text x="36" y="212" class="v">RESET</text>
+<rect x="288.5" y="40.5" width="184" height="220" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><path d="M304 41.5H456" stroke="rgba(255,255,255,0.07)"/><text x="380.0" y="76" class="t" text-anchor="middle">myboard.py</text><text x="380.0" y="96" class="l" text-anchor="middle">on the rig's box</text>
+<text x="380" y="150" class="m" text-anchor="middle">guppi.telemetry(…)</text><text x="380" y="206" class="m" text-anchor="middle">@guppi.command</text>
+<rect x="560.5" y="40.5" width="184" height="220" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><path d="M576 41.5H728" stroke="rgba(255,255,255,0.07)"/><text x="652.0" y="76" class="t" text-anchor="middle">Guppi app</text><text x="652.0" y="96" class="l" text-anchor="middle">Devices ▸ myboard</text>
+<text x="580" y="124" class="l">voltage</text><text x="724" y="124" class="v" text-anchor="end">3.31 V</text>
+<text x="580" y="154" class="l">current</text><text x="724" y="154" class="v" text-anchor="end">0.120 A</text>
+<rect x="580" y="190" width="144" height="30" rx="8" fill="url(#gp)" stroke="rgba(255,255,255,0.22)"/><text x="652" y="210" class="t" style="font-size:13px" text-anchor="middle">Reset</text>
+<path d="M202 145L286 145" class="ln" marker-end="url(#a)"/><text x="244.0" y="135" class="s" text-anchor="middle">line</text>
+<path d="M202 201L286 201" class="ln" marker-start="url(#a)"/><text x="244.0" y="191" class="s" text-anchor="middle">RESET</text>
+<path d="M474 145L558 145" class="ln" marker-end="url(#a)"/><text x="516.0" y="135" class="s" text-anchor="middle">readings</text>
+<path d="M474 201L558 201" class="ln" marker-start="url(#a)"/><text x="516.0" y="191" class="s" text-anchor="middle">press</text>
+</svg>

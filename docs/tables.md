@@ -1,48 +1,64 @@
-# Tables and board tracking
+# Tables
 
-A table in a [doc](docs-pages.md) lists boards, runs, tests or rigs from your
-runs, or rows you type. Its cells are read from the runs each time, so set
-each run's [board serial](how-a-test-runs.md#the-boards-serial).
+A table tracks the board or unit you're testing (DUT) by serial number, or
+anything else you keep a list of: fixtures, cables, rigs. It lives in a
+[doc](docs-pages.md) (a page of notes and plots) and fills itself from your
+test runs. To test each board and fill this table, see
+[Check every board](check-every-board.md).
 
-## Add a table
+![A table of boards by serial with each one's result and current; SN-0041 is open, showing a defect note above its failed run](images/table-dut-history.png)
 
-In a doc, type `/table` and choose what it is of:
+## Make one
 
-| Choice | Rows |
+1. Open a doc, or make one: **New** ▸ **Doc**.
+2. Type `/table` and choose **Boards**.
+3. Every serial that has a run shows up, with its latest result.
+
+**Your serials are in a spreadsheet?** Copy the serial column, click the
+"+ Serial" line under the table, and paste. Copy more columns and they fill the
+table's columns in order.
+
+## What a table can be about
+
+| Choose | One row per |
 |---|---|
-| Boards | every board, by serial |
-| Boards you type | only the serials you type; recent ones pop up as you type |
-| Runs | each run, newest first |
-| Tests | each test: how its runs went, on how many boards |
-| Rigs | each rig |
-| A list of your own | rows you name (fixtures, cables), with notes |
-| Plain | cells typed in the doc |
+| Boards | board or unit, by serial |
+| Boards you type | serial you type in, and only those |
+| Runs | run, newest first |
+| Tests | test, with how its runs went |
+| Rigs | rig |
+| A list of your own | thing you name: a fixture, a cable |
+| Plain | row you type, like any table |
 
-## Shape it
+Click the table's title (**Boards**, for example) to change what it's about.
 
-| To | Do |
-|---|---|
-| Change what it is about | Click the table's title. **Only rows typed here** keeps it to rows you add. |
-| Sort, group, show only one value, hide | Click a column header. |
-| Add a column | Click **+**: **New column…** (typed in place), **Test result**, **Measurement**, **Open defects**, **Last activity**. |
-| See a measurement against its limits | Its header ▸ **Show as bars**. |
-| Add rows | Type in the last row. Rows pasted from a spreadsheet fill the columns in order. |
-| Find a row | Type in the search box. |
+## Add columns
 
-A cell that names a board, or a row of a list, shows an arrow that opens that row.
+Click **+** at the right end of the header:
+
+- **New column…**: a column you type into (location, firmware, owner).
+- **Test result**: a test's pass or fail.
+- **Measurement**: a measured value, like an output current.
+- **Open defects** and **Last activity**.
+
+Click a column's header to sort, group, **Show only** one value, or hide it. A
+measurement's header has **Show as bars**, which draws each value against its
+limits.
 
 ## A row's history
 
-Click a row to open its history. **+ Add note** writes a **Rework**, **Defect**
-or **Note** entry, with photos. **Mark fixed** closes a defect.
+Click the arrow beside a serial to open its history: every run and note,
+newest first.
 
-**Delete row** under an open row takes out one someone added: a row of a
-list, or a board typed in that no run carries.
+- **+ Add note** writes a **Rework**, **Defect** or **Note**, with photos.
+- **Mark fixed** closes a defect.
+- **Delete row** takes out a row someone typed in. A board with runs stays.
 
-The same history opens from a run: click the serial on an open run, or the
-serial on the run pill and then **History**.
+The same history opens from a run: click the serial on an open run.
 
-## Write the block
+## Write it by hand
+
+A table is a `guppi` block in the doc's file:
 
 ````markdown
 ```guppi
@@ -56,36 +72,24 @@ bars: m:t_rise
 
 | Key | Meaning |
 |---|---|
-| `by` | What a row is: `serial` (default), `run`, `test`, `rig`, `param:<name>` (each value of a run parameter), `detail:<name>` (each value of a board detail), `list:<name>` |
+| `by` | What a row is: `serial` (default), `run`, `test`, `rig`, `param:<name>` (each value of a run parameter), `detail:<name>` (each value of a typed column), `list:<name>` |
 | `rows` | Only these rows, in order: `SN-0145, SN-0146`. `-` starts empty. |
-| `columns` | In order: `t:<test file>`, `m:<measurement>`, `d:<detail>`, `open`, `last`, `count`, `runs`; on runs also `result` |
+| `columns` | In order: `t:<test file>`, `m:<measurement>`, `d:<typed column>`, `open` (Open defects), `last` (Last activity), `count`, `runs`; on runs also `result` |
 | `sort` | `<column> asc` or `desc` |
 | `group` | A column to group rows by |
-| `only` | `<column>=<value>; …`, with the words **Show only** lists (`Fail`, `Out of limit`) |
+| `only` | `<column>=<value>; …`, with the words **Show only** uses (`Fail`, `Out of limit`) |
 | `bars` | Measurement columns drawn as bars |
 | `filter` | The search the table opens with |
 | `serial` | Just that row, open |
 
-Results come from runs (`guppi run --dut SN`, `--param fixture=FX-2`); don't
-type them into the doc.
+Results come from runs (`guppi run --serial SN`, `--param fixture=FX-2`); don't
+type them into the doc. A run saved without a serial can get one later:
+`guppi runs set ID serial=SN-0042`.
 
-Tables of tests, rigs and details count each rig's newest 20,000 runs; a
-table about a run parameter, and any average of a measurement, its newest
+Tables of tests, rigs and typed columns count each rig's newest 20,000 runs;
+a table about a run parameter, and any average of a measurement, its newest
 1,000. A board's own results go back to its first run.
 
-## From the terminal
-
-`guppi track` lists the boards, `guppi track show SN-0145` one board's notes
-and runs, and `guppi track note SN-0145 "Swapped R12" --tag Rework` logs a
-rework. See the [CLI](cli.md).
-
-## Plain tables
-
-**+** past the last column adds a column; **+** under the table adds a row. The
-cell's menu inserts or deletes a row or column, or deletes the table. Type `/`
-in a cell to link a **Run** or a **Test** with its latest result.
-
-## Next steps
-
-- [Docs](docs-pages.md#layout): make a table wider or put it beside a plot.
-- [How a test runs](how-a-test-runs.md): serials, parameters and results.
+From the terminal, `guppi serials` lists the boards, `guppi serials show SN-0145`
+shows one, and `guppi serials note SN-0145 "Swapped R12" --tag Rework` logs a
+rework ([CLI](cli.md)).

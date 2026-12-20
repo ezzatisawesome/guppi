@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+<style>
+  .t{fill:#fafafa;font-size:15.0px;font-weight:600;letter-spacing:-0.01em}
+  .l{fill:#8f8f8f;font-size:12.5px}
+  .s{fill:#8f8f8f;font-size:12.0px}
+  .m{fill:#f2f2f2;font-size:12.5px;font-family:ui-monospace, Menlo, monospace}
+  .ln{fill:none;stroke:#9a9a9a;stroke-width:1.5}
+  .ic{fill:none;stroke:#e8e8e8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a9a9a"/></marker>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181818"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+  <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1f1f"/><stop offset="1" stop-color="#151515"/></linearGradient>
+</defs>
+<rect x="16.5" y="40.5" width="184" height="220" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.22)"/><path d="M32 41.5H184" stroke="rgba(255,255,255,0.07)"/><text x="108.0" y="76" class="t" text-anchor="middle">DAQ</text><text x="108.0" y="96" class="l" text-anchor="middle">digital line 0</text>
+<rect x="145.2" y="138" width="46.8" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="168.6" y="154.5" class="m" text-anchor="middle">DIO0</text><circle cx="200" cy="150" r="3.5" fill="#fafafa"/>
+<rect x="153.4" y="194" width="38.599999999999994" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="172.7" y="210.5" class="m" text-anchor="middle">GND</text><circle cx="200" cy="206" r="3.5" fill="#fafafa"/>
+<rect x="288.5" y="40.5" width="184" height="220" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><path d="M304 41.5H456" stroke="rgba(255,255,255,0.07)"/><text x="380.0" y="76" class="t" text-anchor="middle">Relay module</text><text x="380.0" y="96" class="l" text-anchor="middle">or a solid-state relay</text>
+<rect x="296" y="138" width="30.4" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="311.2" y="154.5" class="m" text-anchor="middle">IN</text><circle cx="288" cy="150" r="3.5" fill="#fafafa"/>
+<rect x="296" y="194" width="38.599999999999994" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="315.3" y="210.5" class="m" text-anchor="middle">GND</text><circle cx="288" cy="206" r="3.5" fill="#fafafa"/>
+<rect x="425.4" y="138" width="38.599999999999994" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="444.7" y="154.5" class="m" text-anchor="middle">COM</text><circle cx="472" cy="150" r="3.5" fill="#fafafa"/>
+<rect x="433.6" y="194" width="30.4" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="448.8" y="210.5" class="m" text-anchor="middle">NO</text><circle cx="472" cy="206" r="3.5" fill="#fafafa"/>
+<g class="ic"><circle cx="364" cy="124" r="2.5"/><circle cx="396" cy="124" r="2.5"/><path d="M366.5 123L393 112"/><path d="M340 124H361.5M398.5 124H420"/></g>
+<rect x="560.5" y="40.5" width="184" height="220" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><path d="M576 41.5H728" stroke="rgba(255,255,255,0.07)"/><text x="652.0" y="76" class="t" text-anchor="middle">Motor power</text><text x="652.0" y="96" class="l" text-anchor="middle">the + wire, switched</text>
+<rect x="568" y="138" width="79.6" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="607.8" y="154.5" class="m" text-anchor="middle">supply +</text><circle cx="560" cy="150" r="3.5" fill="#fafafa"/>
+<rect x="568" y="194" width="79.6" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="607.8" y="210.5" class="m" text-anchor="middle">motors +</text><circle cx="560" cy="206" r="3.5" fill="#fafafa"/>
+<text x="652" y="244" class="s" text-anchor="middle">supply − to motors −, direct</text>
+<path d="M204 150L284 150" class="ln" marker-end="url(#ah)"/><text x="244.0" y="140" class="s" text-anchor="middle">switch</text>
+<path d="M204 206L284 206" class="ln"/><text x="244.0" y="196" class="s" text-anchor="middle">ground</text>
+<path d="M476 150L556 150" class="ln" marker-start="url(#ah)"/>
+<path d="M476 206L556 206" class="ln" marker-end="url(#ah)"/>
+</svg>

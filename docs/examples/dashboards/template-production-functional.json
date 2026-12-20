@@ -17,7 +17,7 @@
         "children": [
           {
             "id": "dut1-graph-plot",
-            "type": "waveform",
+            "type": "plot",
             "read": "dut1.bus_voltage",
             "reads": [
               "dut1.bus_current"
@@ -54,23 +54,23 @@
                 "type": "readout",
                 "read": "dut1.bus_voltage",
                 "label": "Bus voltage",
-                "size": "lg",
-                "accent": "#E6B400"
+                "accent": "#E6B400",
+                "variant": "large"
               },
               {
                 "id": "dut1-bus_current",
                 "type": "readout",
                 "read": "dut1.bus_current",
                 "label": "Bus current",
-                "size": "md",
-                "accent": "#12B5D4"
+                "accent": "#12B5D4",
+                "variant": "medium"
               },
               {
                 "id": "dut1-board_temp",
                 "type": "readout",
                 "read": "dut1.board_temp",
                 "label": "Board temp",
-                "size": "md"
+                "variant": "medium"
               }
             ]
           },

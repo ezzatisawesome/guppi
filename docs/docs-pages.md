@@ -1,58 +1,69 @@
 # Docs
 
-A doc is a test report: one question, its answer, and live plots as evidence.
-It's a markdown file, `docs/<name>.md`, in your rig workspace. Choose
-**New ▸ Doc**, then type in it. The first `# ` heading is its name.
+A doc in Guppi is a write-up with live plots and tables of your runs in it: a
+test report, a procedure, bench notes. Your team opens the same doc and sees
+the same data.
 
-## Write in the app
+![A doc asking why one board failed, with a plot of that run and a table of every board's result](images/doc-run-report.png)
 
-Type `/` to insert:
+## Make one
 
-| Item | Inserts |
+1. Click the Guppi logo (top left) to open **Pages**, then click **New** ▸ **Doc**.
+   To make it inside a folder, right-click the folder in the Folders panel and
+   choose **New doc**.
+2. Type a title over "Untitled". That's the doc's name.
+3. Write. It saves as you type.
+
+## Type / to add things
+
+On a new line, type `/` and pick from the list. Keep typing to narrow it.
+
+![The list that opens when you type / in a doc](images/doc-slash-menu.png)
+
+| Pick | To add |
 |---|---|
-| Plot | a live data view |
-| Run | a run link with its result |
-| Test step | a checklist item that ticks itself once the test passes |
-| Checklist | `- [ ]` items |
-| Panel | a titled note, tip, warning or question |
-| Equation | LaTeX |
-| Image | a picture (or paste one) |
-| Table | boards, runs or your own rows ([Tables](tables.md)) |
-| Columns | blocks side by side |
+| Plot | a live plot from one of your data views |
+| Run | a link to a run, with its pass or fail |
+| Test step | a checklist item that ticks itself when that test passes |
+| Table | your boards by serial, runs, tests, or rows you type ([Tables](tables.md)) |
+| Image | a photo or screenshot (you can also paste one) |
+| Panel | a note, warning or question box |
+| Equation | a formula (LaTeX) |
+| Columns | two or more blocks side by side |
 
-A pasted run URL becomes a run link. Click a ◆ on a plot to open the capture.
-**Play** draws a plot's traces, stopping at each labelled marker.
+Paste a run's link and it becomes a run link.
 
-**Copy doc** (or ⌘C on a selection) copies for Google Docs, Confluence, email
-or markdown. Plots paste back into a doc as plots.
+## Plot a run in a doc
+
+1. Open the data view with the plots you want. In **Runs**, double-click the
+   run; the plots jump to it.
+2. In the doc, type `/`, choose **Plot**, and pick that data view. The plot
+   shows that run's time window.
+3. To change what it shows, click **Open in data viewer** above the plot and
+   edit there.
+
+## Share it
+
+- Everyone in your organization can open every doc. Send them its link from
+  the address bar.
+- For anyone else, click **Copy doc** (top right) and paste into email,
+  Google Docs, Word or Confluence. Plots paste as pictures.
+- There's no PDF button: paste into Google Docs or Word and save as PDF there.
 
 ## Layout
 
 | To | Do |
 |---|---|
-| Make a block wider or narrower | Drag the grip at its side. It snaps to marked stops. |
-| Move a block | Drag the handle at its top left above or below another block. A block inside a column has its own handle, to drag it back out. |
-| Make columns | Drop a block on another's side, click **+** beside a block, or type `/columns`. |
+| Make a block wider or narrower | Drag the grip at its side. |
+| Move a block | Drag the handle at its top left. |
+| Put blocks side by side | Drop one on another's side, or type `/columns`. |
 | Move the split | Drag the grip between two columns. |
 
-In the file, a layout is comments around ordinary markdown:
-
-```markdown
-<!-- layout width=1100 columns=60/40 -->
-
-The load step fails after the second rework.
-
-<!-- column -->
-
-…the second column's blocks…
-
-<!-- end layout -->
-```
-
-`width` is in px; left out, the block keeps the text width. `columns` is the
-shares (`60/40`) or a count of equal columns (`3`), up to 6.
-
 ## Write the file
+
+A doc is a markdown file, `docs/<name>.md`, in your rig's workspace. Edit it
+with `guppi pull`, `guppi push --check`, `guppi push`; the check flags missing
+views, bad windows, empty links and unstored images.
 
 ````markdown
 # Does the encapsulant cost us efficiency?
@@ -74,20 +85,17 @@ caption: Fig. 1. Mean IV curve per group.
 > Repeat with batch B before sign-off.
 ````
 
-- A plot needs `view`. Set `from`/`to`, or it shows the view's saved
-  windows. `run`, `rig` (the run's rig), `panels` and `signals` narrow it.
-- `run:<execution id>` links a run. `test:<script name>` in a checklist item
-  makes a test step.
-- Panels use `> [!KIND] title`: `NOTE`, `TIP`, `IMPORTANT`, `WARNING`,
-  `CAUTION`, `QUESTION`.
-- `$…$` and `$$…$$` are LaTeX.
-- `guppi image scope.png` stores a picture and prints its markdown. Local
-  paths don't show.
+- A plot needs `view`. Set `from`/`to`, or it shows the view's saved window.
+  `run`, `rig`, `panels` and `signals` narrow it.
+- `run:<run id>` links a run (the first column of `guppi runs`, or what follows
+  `?run=` in its link); a plot's `run:` key takes `exec:<run id>`.
+  `test:<script name>` in a checklist item makes a test step.
+- Panels are `> [!KIND] title`: `NOTE`, `TIP`, `IMPORTANT`, `WARNING`,
+  `CAUTION`, `QUESTION`. `$…$` and `$$…$$` are LaTeX.
+- `guppi image scope.png` stores a picture and prints its markdown.
+- Side-by-side blocks sit between `<!-- layout columns=60/40 -->`,
+  `<!-- column -->` and `<!-- end layout -->`.
+- `guppi ls --refs data-views/<name>.json` lists the docs that plot a view.
 
-Edit with `guppi pull`, `guppi push --check`, `guppi push`. The check flags
-missing views, bad windows, empty links and unstored images.
-`guppi ls --refs data-views/<name>.json` lists docs that use a view; renaming
-the view updates them.
-
-The `guppi-docs` skill writes reports from your runs
-([pages as code](dashboards.md#build-pages-as-code)).
+The `guppi-docs` skill lets an AI agent write a report from your runs
+([pages as code](dashboards.md#build-one-with-an-ai-agent-or-as-a-file)).

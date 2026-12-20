@@ -1,13 +1,14 @@
 # Direct data access
 
-Query your bench's Postgres directly, read-only. For most work the
-[CLI](cli.md#data) is shorter and also works against Guppi Cloud:
+Query your rig's Postgres directly. Read, and delete old telemetry; never
+insert or update. For most work the
+[CLI](cli.md#read-history-and-captures) is shorter and also works against Guppi Cloud:
 
 ```
 guppi query psu1.1.voltage 'test.ch*' --since 12h --format csv
 ```
 
-## On the bench
+## On the rig's box
 
 ```
 psql -U guppi -h /var/run/postgresql guppi
@@ -30,23 +31,29 @@ No password is needed on the local socket. On a Mac or Windows hub, use the
 | `artifacts` | captured waveforms and images; files at `storage_path` under the [artifacts folder](install.md#where-files-live) |
 | `rigs` | paired rigs |
 
-Filter deleted rows with `deleted_at IS NULL`. Where people edited a run or
-recording, the app shows the edit over the fact, for example
-`COALESCE(status_edit, status)` or `COALESCE(started_at_edit, started_at)`.
+Filter deleted rows with `deleted_at IS NULL`. An edited run or
+recording keeps the original; the edit is in a `*_edit` column. Read both:
+`COALESCE(status_edit, status)`, `COALESCE(started_at_edit, started_at)`.
 Query raw samples, never the `telemetry_rollup_*` summary tables.
 
 ## From another machine
 
-PostgREST serves read-only JSON on port 3010, up to 10,000 rows per request.
+PostgREST serves read-only JSON on port 3010, up to 10,000 rows per request,
+with no key. Other machines reach it on Linux; on Mac and Windows only after
+the installer's network option ([Install](install.md)).
 Load it into pandas:
 
 ```python
 import pandas as pd
 df = pd.read_json(
     "http://bench.local:3010/telemetry_points"
-    "?path=eq.psu1.1.voltage&order=recorded_at.desc&limit=10000"
+    "?rig_id=eq.rig-bedf7ff7&path=eq.psu1.1.voltage"
+    "&recorded_at=gte.2026-12-19T00:00:00Z&recorded_at=lt.2026-12-19T01:00:00Z"
+    "&order=recorded_at.asc&limit=10000"
 )
 ```
+
+`guppi rigs --json` lists rig ids. More ways in: [CLI, HTTP, SQL](programmatic-access.md).
 
 For SQL over the network, set `listen_addresses` in `postgresql.conf` and add
 a rule to `pg_hba.conf`. Postgres listens only on the local socket by default.
@@ -64,5 +71,5 @@ is fine and is how you reclaim space. The **Storage** tab does the same.
 
 ## Next steps
 
-- [CLI reference](cli.md#data): query, bundle runs, save captures, rename signals.
-- [Uploading data files](uploading-data.md): bring outside data into a rig.
+- [CLI reference](cli.md#read-history-and-captures): query, bundle runs, save captures, rename signals.
+- [Upload data files](uploading-data.md): bring outside data into a rig.

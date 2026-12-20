@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 808" width="380" height="808" role="img" aria-labelledby="t d" font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+<title id="t">Sharing with your team</title>
+<desc id="d">Runs travel from your rig at the bench to Guppi Cloud, which shares them with each teammate and through a share link. A rig also works on its own.</desc>
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181818"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+  <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1f1f"/><stop offset="1" stop-color="#151515"/></linearGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="gsoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="dotglow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1.5L8.5 5 1 8.5z" fill="#5f5f5f"/></marker>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></symbol>
+</defs>
+<style>
+  .t{fill:#fafafa;font-size:17px;font-weight:600;letter-spacing:-0.01em}
+  .l{fill:#8f8f8f;font-size:14.5px}
+  .s{fill:#8f8f8f;font-size:14px}
+  .m{fill:#e0e0e0;font-size:14px;font-family:ui-monospace, Menlo, monospace}
+  .ic{fill:none;stroke:#e8e8e8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .ln{fill:none;stroke:#3d3d3d;stroke-width:1.5}
+  .fl{display:none}
+  @keyframes flow{to{stroke-dashoffset:-32}}
+  .pulse{animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .A{animation-duration:6s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+
+  /* runs rig -> cloud */
+  .cp{transform:translateY(20px);animation-name:cp}
+  @keyframes cp{0%{transform:translateY(0);opacity:0}3%{opacity:1}14%{transform:translateY(40px);opacity:1}16%,100%{transform:translateY(40px);opacity:0}}
+  .cf{opacity:0;animation-name:cf}
+  @keyframes cf{0%,17%{transform:translateY(0);opacity:0}20%{opacity:1}31%{transform:translateY(40px);opacity:1}33%,100%{transform:translateY(40px);opacity:0}}
+  .r1{animation-name:r1}
+  @keyframes r1{0%,14%{opacity:0}18%,92%{opacity:1}98%,100%{opacity:0}}
+  .r2{animation-name:r2}
+  @keyframes r2{0%,31%{opacity:0}35%,92%{opacity:1}98%,100%{opacity:0}}
+
+  /* cloud -> teammates */
+  .cm{fill:none;stroke:#fff;stroke-linecap:round;stroke-dasharray:.1 200;opacity:0}
+  .cm.w{stroke-width:4}
+  .cm.h{stroke-width:10;stroke-opacity:.35;filter:url(#dotglow)}
+  .f1{animation-name:f1}.f2{animation-name:f2}.f3{animation-name:f3}
+  @keyframes f1{0%,33%{stroke-dashoffset:0;opacity:0}35%{opacity:1}47%{stroke-dashoffset:-100;opacity:1}49%,100%{stroke-dashoffset:-100;opacity:0}}
+  @keyframes f2{0%,37%{stroke-dashoffset:0;opacity:0}39%{opacity:1}51%{stroke-dashoffset:-100;opacity:1}53%,100%{stroke-dashoffset:-100;opacity:0}}
+  @keyframes f3{0%,41%{stroke-dashoffset:0;opacity:0}43%{opacity:1}55%{stroke-dashoffset:-100;opacity:1}57%,100%{stroke-dashoffset:-100;opacity:0}}
+  .u1{animation-name:u1}.u2{animation-name:u2}.u3{animation-name:u3}
+  @keyframes u1{0%,46%{opacity:0}50%,92%{opacity:1}98%,100%{opacity:0}}
+  @keyframes u2{0%,50%{opacity:0}54%,92%{opacity:1}98%,100%{opacity:0}}
+  @keyframes u3{0%,54%{opacity:0}58%,92%{opacity:1}98%,100%{opacity:0}}
+
+  /* share link */
+  .pg{animation-name:pg}
+  @keyframes pg{0%,61%{opacity:0}67%{opacity:1}74%{opacity:.35}81%,92%{opacity:1}98%,100%{opacity:0}}
+  *{animation:none!important}
+  .cp,.cf,.cm,.dot{display:none}
+</style>
+
+<!-- Your rig -->
+<rect x="20.5" y="16.5" width="339" height="171" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.1)"/><path d="M34 17.5H346" stroke="rgba(255,255,255,0.07)"/>
+<g class="ic" transform="translate(174 34) scale(1.333)"><rect x="3" y="6" width="18" height="13" rx="1.5"/><rect x="9" y="9.5" width="6" height="6" rx=".6"/><path d="M6 6V4M9 6V4M12 6V4M15 6V4M18 6V4M5.5 16.5h1"/></g>
+<text x="190" y="98" class="t" text-anchor="middle">Your rig</text>
+<text x="190" y="120" class="l" text-anchor="middle">at the bench</text>
+<rect x="115.5" y="136.5" width="149" height="37" rx="10" fill="url(#gp)" stroke="rgba(255,255,255,0.08)"/><path d="M125 137.5H255" stroke="rgba(255,255,255,0.05)"/>
+<circle cx="135" cy="155" r="3" fill="#fafafa" class="pulse"/><text x="147" y="160" style="fill:#fafafa;font-size:14.5px;font-weight:600">running tests</text>
+
+<!-- Guppi Cloud -->
+<rect x="20" y="264" width="340" height="216" rx="16" fill="#fff" opacity="0.10" filter="url(#glow)"/><rect x="20.5" y="264.5" width="339" height="215" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.28)"/><path d="M34 265.5H346" stroke="rgba(255,255,255,0.07)"/>
+<g class="ic" transform="translate(174 280) scale(1.333)"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></g>
+<text x="190" y="344" class="t" text-anchor="middle">Guppi Cloud</text>
+<text x="190" y="366" class="l" text-anchor="middle">every run, in one place</text>
+<g class="A r1"><rect x="36.5" y="384.5" width="307" height="35" rx="9" fill="url(#gp)" stroke="rgba(255,255,255,0.08)"/><text x="52" y="407" class="m">SN-0041</text><rect x="275.5" y="391.5" width="53" height="21" rx="10.5" fill="#3ecf6e" fill-opacity="0.15" stroke="#3ecf6e"/><text x="302" y="407" text-anchor="middle" font-size="14" font-weight="600" letter-spacing="0.04em" fill="#3ecf6e">PASS</text></g>
+<g class="A r2"><rect x="36.5" y="426.5" width="307" height="35" rx="9" fill="url(#gp)" stroke="rgba(255,255,255,0.08)"/><text x="52" y="449" class="m">SN-0042</text><rect x="275.5" y="433.5" width="53" height="21" rx="10.5" fill="#e5484d" fill-opacity="0.15" stroke="#e5484d"/><text x="302" y="449" text-anchor="middle" font-size="14" font-weight="600" letter-spacing="0.04em" fill="#e5484d">FAIL</text></g>
+
+<!-- Your team -->
+<rect x="20.5" y="568.5" width="339" height="187" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.1)"/><path d="M34 569.5H346" stroke="rgba(255,255,255,0.07)"/>
+<text x="40" y="646" class="t">Your team</text>
+<g>
+  <circle cx="200" cy="640" r="15.5" fill="url(#gp)" stroke="rgba(255,255,255,0.14)"/><circle class="A u1" cx="200" cy="640" r="15.5" fill="none" stroke="rgba(255,255,255,0.55)"/><use href="#i-user" x="189" y="629" width="22" height="22" class="ic"/>
+  <rect x="176.0" y="666" width="48" height="8" rx="4" fill="#2a2a2a"/>
+  <circle cx="260" cy="640" r="15.5" fill="url(#gp)" stroke="rgba(255,255,255,0.14)"/><circle class="A u2" cx="260" cy="640" r="15.5" fill="none" stroke="rgba(255,255,255,0.55)"/><use href="#i-user" x="249" y="629" width="22" height="22" class="ic"/>
+  <rect x="241.0" y="666" width="38" height="8" rx="4" fill="#2a2a2a"/>
+  <circle cx="320" cy="640" r="15.5" fill="url(#gp)" stroke="rgba(255,255,255,0.14)"/><circle class="A u3" cx="320" cy="640" r="15.5" fill="none" stroke="rgba(255,255,255,0.55)"/><use href="#i-user" x="309" y="629" width="22" height="22" class="ic"/>
+  <rect x="298.0" y="666" width="44" height="8" rx="4" fill="#2a2a2a"/>
+</g>
+<rect class="A pg" x="110" y="694" width="160" height="38" rx="19" fill="#fff" opacity="0.22" filter="url(#gsoft)"/>
+<rect x="110.5" y="694.5" width="159" height="37" rx="18.5" fill="url(#gp)" stroke="rgba(255,255,255,0.18)"/>
+<rect class="A pg" x="110.5" y="694.5" width="159" height="37" rx="18.5" fill="none" stroke="rgba(255,255,255,0.6)"/>
+<g class="ic" transform="translate(128 704) scale(.75)"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g>
+<text x="156" y="718" style="fill:#fafafa;font-size:14.5px;font-weight:600">share link</text>
+<text x="190" y="786" class="s" text-anchor="middle">optional: a rig works on its own</text>
+
+<!-- rig -> cloud -->
+<path d="M190 192V260" class="ln" marker-end="url(#a)"/><path d="M190 192V260" class="fl"/>
+<text x="228" y="232" class="s">runs</text>
+<g class="A cp"><rect x="165.5" y="192" width="49" height="20" rx="10" fill="#102017" stroke="#3ecf6e"/><text x="190" y="207" text-anchor="middle" font-size="14" font-weight="600" letter-spacing="0.04em" fill="#3ecf6e">PASS</text></g>
+<g class="A cf"><rect x="165.5" y="192" width="49" height="20" rx="10" fill="#22110f" stroke="#e5484d"/><text x="190" y="207" text-anchor="middle" font-size="14" font-weight="600" letter-spacing="0.04em" fill="#e5484d">FAIL</text></g>
+
+<!-- cloud -> team -->
+<path id="p1" d="M190 484C190 540 200 560 200 618" class="ln" marker-end="url(#a)"/>
+<path id="p2" d="M190 484C190 540 260 550 260 618" class="ln" marker-end="url(#a)"/>
+<path id="p3" d="M190 484C190 540 320 540 320 618" class="ln" marker-end="url(#a)"/>
+<path d="M190 484C190 540 200 560 200 618" pathLength="100" class="cm h A f1"/><path d="M190 484C190 540 200 560 200 618" pathLength="100" class="cm w A f1"/>
+<path d="M190 484C190 540 260 550 260 618" pathLength="100" class="cm h A f2"/><path d="M190 484C190 540 260 550 260 618" pathLength="100" class="cm w A f2"/>
+<path d="M190 484C190 540 320 540 320 618" pathLength="100" class="cm h A f3"/><path d="M190 484C190 540 320 540 320 618" pathLength="100" class="cm w A f3"/>
+</svg>

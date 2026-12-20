@@ -50,22 +50,22 @@
                 "type": "readout",
                 "read": "sas1.1.power",
                 "label": "Power",
-                "size": "lg",
-                "accent": "#F57C00"
+                "accent": "#F57C00",
+                "variant": "large"
               },
               {
                 "id": "sas1-v",
                 "type": "readout",
                 "read": "sas1.1.voltage",
                 "label": "Voltage",
-                "size": "md"
+                "variant": "medium"
               },
               {
                 "id": "sas1-i",
                 "type": "readout",
                 "read": "sas1.1.current",
                 "label": "Current",
-                "size": "md"
+                "variant": "medium"
               }
             ]
           },
@@ -104,22 +104,22 @@
                 "type": "readout",
                 "read": "mppt1.output_power",
                 "label": "Output power",
-                "size": "lg",
-                "accent": "#22B573"
+                "accent": "#22B573",
+                "variant": "large"
               },
               {
                 "id": "mppt1-output_voltage",
                 "type": "readout",
                 "read": "mppt1.output_voltage",
                 "label": "Output voltage",
-                "size": "md"
+                "variant": "medium"
               },
               {
                 "id": "mppt1-output_current",
                 "type": "readout",
                 "read": "mppt1.output_current",
                 "label": "Output current",
-                "size": "md"
+                "variant": "medium"
               }
             ]
           },
@@ -143,7 +143,7 @@
         "children": [
           {
             "id": "power-plot",
-            "type": "waveform",
+            "type": "plot",
             "read": "sas1.1.power",
             "reads": [
               "mppt1.output_power"

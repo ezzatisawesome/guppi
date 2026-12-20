@@ -1,31 +1,42 @@
 # Buttons and sequences
 
 A script button runs a short procedure from a dashboard: a power-on ramp, a
-sweep, a protection check. For repeatable pass/fail tests with limits, write an
-[OpenHTF test](openhtf-authoring-guide.md) instead. (A `button` without a
-`script` fires one command; `variant: "momentary"` sends `true` on press and
-`false` on release.)
+sweep, a protection check. You write its steps in JavaScript. Each press is
+kept as a run with a result, but it has no measured limits: for pass/fail
+against limits, write a [test](openhtf-authoring-guide.md) instead.
+
+![Press a button and its steps run in order: current limit, output on, ramp, output off, done](images/sequence-button.svg)
+
+A button drives devices the rig already has, through `rig`; it can't open a
+port itself. (A `button` without a `script` fires one command; `variant:
+"momentary"` sends `true` on press and `false` on release.)
 
 ## Write a sequence
 
-In dashboard edit mode, add a **Script button** and open its script editor. The
+Open the dashboard, click **Edit** (top right), drag a **Script button** from the
+palette onto it, and open its script editor. The
 script is an async JavaScript function body with `rig` in scope:
 
 ```js
-await rig.telemetry(true);                              // start recording
+await rig.record(true);                                 // start recording
+await rig.send("psu1.1.set_current", { value: 5 });     // current limit first
 await rig.send("psu1.1.set_voltage", { value: 32 });
-await rig.send("psu1.1.set_current", { value: 5 });
 await rig.send("psu1.1.set_output", { enabled: true });
 await rig.sleep(500);
 await rig.send("eload1.1.set_output", { enabled: true });
-await rig.annotate("DUT enabled");
-await rig.telemetry(false);
+await rig.note("DUT enabled");
+await rig.record(false);
 rig.log("powered on");
 ```
 
-Each `send` resolves after the rig acts, so steps run in order. A syntax error
-disables the button. Each press is recorded in the Runs panel and ends PASS,
-FAIL, ERROR or ABORTED.
+Command paths and their arguments (`value`, `enabled`) are listed by
+`guppi catalog psu1 --all`. `rig.send("psu1.1.set_voltage", { value: 32 })` is
+the same change as Python's `rig.set("psu1.1.voltage", 32)`
+([every way](control.md#every-way-to-set-a-value)). Each `send` resolves after the rig acts, so steps
+run in order. A syntax error
+disables the button. Each press is recorded in the Runs panel and ends PASS
+(the script finished), FAIL (`rig.fail`), ERROR (a command failed or the script
+threw) or ABORTED (**Stop**).
 
 ## The `rig` API
 
@@ -37,16 +48,19 @@ FAIL, ERROR or ABORTED.
 | `rig.log(msg, level?)` | Write a log line (`"debug"`, `"info"`, `"warn"`, `"error"`). Synchronous. |
 | `rig.fail(reason)` | End the run as FAIL. |
 | `await rig.prompt(msg \| spec)` | Ask the operator. `null` means cancelled. |
-| `await rig.telemetry(true \| false)` | Start or stop recording. `true` asks for a label first. |
-| `await rig.annotate(msg)` | Add a note to the timeline. |
-| `await rig.run(label)` | Run another button on this board inline. |
+| `await rig.record(true \| false, label?)` | Start or stop a recording. `true` asks for a label first, unless you give one. |
+| `await rig.note(msg)` | Add a note to the timeline. |
+| `await rig.press(label)` | Press another button on this dashboard and wait for it to finish. |
 
-A command that returns data puts it in `.result`:
+To use a value in the script, read it:
 
 ```js
-const r = await rig.send("scope1.measure", { measurement: "vpp", channel: 1 });
-rig.log(`ch1: ${r.result.value} ${r.result.unit}`);   // value is null if unmeasurable
+const vpp = await rig.read("scope1.1.vpp");   // tick vpp in the scope's Readings grid first
+if (vpp > 0.2) rig.fail(`ripple too high: ${vpp} V`);
 ```
+
+A command's own answer, if it has one, is in `.result` of what `rig.send`
+returns.
 
 Nothing checks paths in a script, not even `guppi push --check`. Copy each
 from the signal picker or `guppi catalog`.
@@ -76,16 +90,17 @@ A bare string asks for text.
 ## Combine buttons
 
 ```js
-await rig.run("Power On");
+await rig.press("Power On");
 await rig.sleep(2000);
-await rig.run("Load Ramp");
+await rig.press("Load Ramp");
 ```
 
-`rig.run` matches a label or node id; the first match wins. All calls share one
+`rig.press` matches a label or node id; the first match wins. All calls share one
 Stop, and their log lines carry the button's label. Calling a button already
-running in the chain throws. `Promise.all` runs two different buttons at once.
+running in the chain throws.
 
-One sequence runs at a time across this browser's tabs. A button stays disabled, with the
+One button runs at a time per browser; inside it, `Promise.all` can run two
+different buttons at once. A button stays disabled, with the
 reason shown, while another sequence runs, another client holds control, or
 the board is in edit mode.
 
@@ -102,20 +117,23 @@ try {
 ```
 
 **Stop** ends the run at once, and every later `rig` command throws, even in
-`catch` and `finally`, so cleanup can't de-energize. Rely on instrument limits
-and the rack watchdog; set the source current limit before energizing.
+`catch` and `finally`, so cleanup can't de-energize: a supply a stopped ramp
+turned on stays on until you turn it off on the dashboard. Set the source's
+current limit before energizing, and give the rig
+[abort limits](rig-config.md#safety-abort-limits--safety): they trip and turn
+the outputs off whatever is driving them.
 
 ## Set button options
 
 | Option | What it does |
 |---|---|
-| `label` | Button text, and the name `rig.run` matches. |
-| `variant` | Default: press to arm, press again within 3 s to run. `"instant"` runs on one click. |
-| `hotkey` | A bare key (`"space"`, `"s"`, `"f2"`). Follows arm and confirm. Not `"p"`, `"!"` or Enter, Esc, Tab, Backspace, arrows. |
+| `label` | Button text, and the name `rig.press` matches. |
+| `variant` | Default: press to arm, press again within 3 s to run. `"instant"` runs on one click. `"momentary"` (no script) sends `true` on press and `false` on release. |
+| `hotkey` | A bare key (`"space"`, `"s"`, `"f2"`). A press works like a click, including the second press to run. Not `"p"`, `"!"` or Enter, Esc, Tab, Backspace, arrows. |
 
 Scripts run in a sandbox with only `rig`: no network, DOM, storage or files.
 
 ## Next steps
 
-- [Writing tests](openhtf-authoring-guide.md): procedures with limits and a verdict.
-- [Dashboards and data views](dashboards.md): build the board the buttons live on.
+- [Write a test](openhtf-authoring-guide.md): procedures with limits and a verdict.
+- [Dashboards](control.md): build the board the buttons live on.

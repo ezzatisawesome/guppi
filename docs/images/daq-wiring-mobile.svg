@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 760" font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+<style>
+  .t{fill:#fafafa;font-size:16.9px;font-weight:600;letter-spacing:-0.01em}
+  .l{fill:#8f8f8f;font-size:14.0px}
+  .s{fill:#8f8f8f;font-size:13.5px}
+  .m{fill:#f2f2f2;font-size:14.0px;font-family:ui-monospace, Menlo, monospace}
+  .ln{fill:none;stroke:#9a9a9a;stroke-width:1.5}
+  .ic{fill:none;stroke:#e8e8e8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181818"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+  <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1f1f"/><stop offset="1" stop-color="#151515"/></linearGradient>
+</defs>
+<rect x="24.5" y="20.5" width="332" height="160" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.22)"/><path d="M40 21.5H340" stroke="rgba(255,255,255,0.07)"/><text x="190.0" y="56" class="t" text-anchor="middle">DAQ</text><text x="190.0" y="76" class="l" text-anchor="middle">digital line 0</text>
+<rect x="78.8" y="146" width="50.4" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="104" y="162.5" class="m" text-anchor="middle">DIO0</text><circle cx="104" cy="180" r="3.5" fill="#fafafa"/>
+<rect x="255.1" y="146" width="41.8" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="276" y="162.5" class="m" text-anchor="middle">GND</text><circle cx="276" cy="180" r="3.5" fill="#fafafa"/>
+<path d="M104 184L104 276" class="ln"/>
+<path d="M276 184L276 276" class="ln"/>
+<text x="114" y="234" class="s">switch</text><text x="286" y="234" class="s">ground</text>
+<rect x="24.5" y="280.5" width="332" height="200" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><path d="M40 281.5H340" stroke="rgba(255,255,255,0.07)"/><text x="190.0" y="352" class="t" text-anchor="middle">Relay module</text><text x="190.0" y="372" class="l" text-anchor="middle">or a solid-state relay</text>
+<rect x="87.4" y="290" width="33.2" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="104" y="306.5" class="m" text-anchor="middle">IN</text><circle cx="104" cy="280" r="3.5" fill="#fafafa"/>
+<rect x="255.1" y="290" width="41.8" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="276" y="306.5" class="m" text-anchor="middle">GND</text><circle cx="276" cy="280" r="3.5" fill="#fafafa"/>
+<g class="ic"><circle cx="174" cy="410" r="2.5"/><circle cx="206" cy="410" r="2.5"/><path d="M176.5 409L203 398"/><path d="M150 410H171.5M208.5 410H230"/></g>
+<rect x="83.1" y="446" width="41.8" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="104" y="462.5" class="m" text-anchor="middle">COM</text><circle cx="104" cy="480" r="3.5" fill="#fafafa"/>
+<rect x="259.4" y="446" width="33.2" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="276" y="462.5" class="m" text-anchor="middle">NO</text><circle cx="276" cy="480" r="3.5" fill="#fafafa"/>
+<path d="M104 484L104 576" class="ln"/>
+<path d="M276 484L276 576" class="ln"/>
+<rect x="24.5" y="580.5" width="332" height="160" rx="16" fill="url(#g)" stroke="rgba(255,255,255,0.10)"/><path d="M40 581.5H340" stroke="rgba(255,255,255,0.07)"/><text x="190.0" y="652" class="t" text-anchor="middle">Motor power</text><text x="190.0" y="672" class="l" text-anchor="middle">the + wire, switched</text>
+<rect x="61.6" y="590" width="84.8" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="104" y="606.5" class="m" text-anchor="middle">supply +</text><circle cx="104" cy="580" r="3.5" fill="#fafafa"/>
+<rect x="233.6" y="590" width="84.8" height="24" rx="7" fill="url(#gp)" stroke="rgba(255,255,255,0.10)"/><text x="276" y="606.5" class="m" text-anchor="middle">motors +</text><circle cx="276" cy="580" r="3.5" fill="#fafafa"/>
+<text x="190" y="712" class="s" text-anchor="middle">supply − to motors −, direct</text>
+</svg>

@@ -23,6 +23,18 @@ When you file a bug, include `guppi --version` and the last screen of
 Your Debian or Ubuntu ships PostgreSQL older than 15. Install PostgreSQL 15 or
 later yourself, then re-run the installer.
 
+### `guppi: command not found` right after installing
+
+That terminal started before the install. Open a new one (over SSH: log out and
+`ssh` in again).
+
+### `error: externally-managed-environment` from pip
+
+Your Python (a Pi, recent Debian or Ubuntu, Homebrew) won't take packages
+system-wide. Make an environment once and install there:
+`python3 -m venv ~/guppi-env`, `source ~/guppi-env/bin/activate`, then
+`python -m pip install guppi-py` ([details](scripts.md#1-install-guppi-py)).
+
 ### No network, or GitHub unreachable
 
 The installer needs internet once, to reach github.com. Connect and re-run it.
@@ -58,12 +70,18 @@ Never run `guppi` or `guppi rack` under sudo; it leaves root-owned files.
 Reinstall to fix USB permissions. If an update needs sudo, run
 `sudo guppi update` from your own login, not a `sudo -i` shell.
 
-## Dashboard
+## The app
 
 ### The page doesn't load
 
 Start the bench with `guppi up`. It doesn't restart after a reboot or when its
 terminal closes.
+
+From another computer, `http://<name>.local:8000` needs your network to pass
+`.local` names: if it doesn't open, use the rig's IP address instead
+(`hostname -I` on the rig's box prints it). A Windows or Mac rig answers only
+itself until you re-run its installer with the network option
+([Install](install.md)).
 
 ### The page says API-only, or returns 404s
 
@@ -83,7 +101,12 @@ Turn off "always use secure connections" for the site; the hub serves only
 
 One browser drives a rig at a time; others watch. Open the rig menu in the
 header and click **Take over**, or ask them to **Release**. **View only** means
-the bench hasn't run `guppi control allow`.
+the rig hasn't run `guppi control allow`.
+
+### Times on charts are off by hours
+
+Charts show your browser's time zone. Set another under **Settings** (profile
+menu) › **Data** › **Display time zone**. The rack's log file is in UTC.
 
 ### Charts stop or data is missing
 
@@ -95,20 +118,52 @@ channels in the Storage tab.
 
 ### A USB instrument is missing, or `access denied`
 
-On Windows, install NI-VISA, Keysight IO Libraries or WinUSB (Zadig). On Linux,
-refresh the udev rule without replugging, then restart the rack:
+First check it's on the bus: `lsusb` (Linux) should list it, and
+`guppi rack devices scan` (rack stopped) shows what Guppi sees. Not listed:
+check the cable and that it's in USB (not LAN) mode. Listed but not added, or
+the log says `present on the USB bus but access denied`: on Windows, install
+NI-VISA, Keysight IO Libraries or WinUSB (Zadig); on Linux, refresh the udev rule without replugging, then restart the rack:
 
 ```
-sudo udevadm trigger --subsystem-match=usb --action=add
+sudo udevadm trigger --subsystem-match=usb --action=change
 ```
 
 Or re-run the installer.
 
 ### A LAN instrument isn't found
 
-Scan lists only instruments that announce themselves. Type its address into
-Scan, or set `network_scan: probe` in [rig_config.yml](rig-config.md) if you
-own the network.
+Scan lists only instruments that announce themselves. On the Devices page,
+open **What was searched** under the Found list, type its address into **Also scan** and click **Scan**, or
+set `network_scan: probe` in [rig_config.yml](rig-config.md) if you own the
+network.
+
+### `… is already in use by device '…' in this rack`
+
+One instrument is declared twice, often once by hand and once by the scan.
+Keep one entry in `rig_config.yml`, then `guppi rack restart`.
+
+### A network instrument moved, or two identical ones swapped
+
+The rack re-finds a moved instrument by identity after 3 failed connects, but
+refuses when two match. Add `serial:` to each
+([Add two identical instruments](add-instruments.md#add-two-identical-instruments)),
+or change the address on its row's **Connection** tab, under **Advanced**.
+
+### A serial port points at another device after a reboot
+
+`/dev/ttyACM0` and `COM` numbers follow plug order. Use
+[a pinned name](add-instruments.md#pin-serial-ports).
+
+### `… is already held by another process (pid …)`
+
+A rack that didn't exit cleanly still holds the serial port. The same log line
+prints the command that stops it: run that, then `guppi rack restart`.
+
+### `… identified as …, which does not match the expected model`
+
+The address reaches a different instrument. Stop the rack, run
+`guppi rack devices scan` to find the right address, then fix it on the Devices
+page (its row's **Connection** tab, under **Advanced**) or in `rig_config.yml`.
 
 ### `No route to host`
 
@@ -117,8 +172,8 @@ and declare it. Pin the port with `ethernet.iface:` if it has a static IP.
 
 ### A device says `connecting (retry N, last error …)`
 
-The last error says why. For a slow instrument, set `connect_budget_s` on its
-entry.
+The last error says why. Devices connect after the rack is ready, each on its
+own, so a slow instrument never holds up the others.
 
 ### No LAN instruments found on a Mac
 
@@ -126,6 +181,11 @@ Allow your terminal app in System Settings ▸ Privacy & Security ▸ Local
 Network, then restart the bench.
 
 ## Rig
+
+### The rig stopped after a reboot
+
+Nothing starts on boot. Run `guppi up` again, inside tmux to survive closing
+SSH ([Run Guppi in the background](install.md#run-guppi-in-the-background)).
 
 ### `Can't reach … is its hub running?` or `Could not reach the hub`
 
@@ -135,8 +195,9 @@ Start the bench with `guppi up`. `guppi use` shows which hub the CLI talks to;
 ### The rig doesn't appear
 
 Check `guppi rack` is running and printed a scan result. On a separate rack
-machine, run `curl http://<hub>:8000/health`. If the hub's IP changed, set its
-`.local` name in `~/.guppi/config.env` and restart `guppi rack`.
+machine, run `curl http://<hub>:8000/health`. If the hub's IP changed, set
+`GUPPI_AGENT_URL=http://<hub>.local:8000` in `~/.guppi/config.env` and
+restart `guppi rack`.
 
 ### `rig offline` after linking the rig
 
@@ -144,19 +205,39 @@ Wait about 10 s, then check the rack terminal for connection errors.
 
 ### The rig is in the wrong organization (cloud)
 
-On the rigs overview, hover the rig's card and click the transfer arrow. History
+On **All rigs** (the rig name in the header), hover the rig's card and click
+the transfer arrow (**Transfer**). History
 moves with it. Only the account that paired the rig can transfer it.
 
 ### An AI app can't run tests or set instruments
 
-On the bench, run `guppi control allow --agents`. A rack paired to a remote
+On the rig's box, run `guppi control allow --agents`. A rack paired to a remote
 hub also needs `guppi control allow`.
 
 ## Runs
 
+### `NameError: name 'PSU1' is not defined`
+
+Import the plugs and use them by module: `from guppi import plugs`, then
+`@htf.plug(psu=plugs.PSU1)`.
+
+### `guppi.plugs.PSU1: rig devices are only available when the test runs on a rack`
+
+The file ran with plain `python`. Run it with `guppi run <file>.py`.
+
+### `Not a parameter of this test: …`
+
+The `--param` name isn't one the test reads with `param()`. The message lists
+the ones it has.
+
+### A phase stops after 3 minutes
+
+OpenHTF times out a phase at 180 s. Raise it:
+`@htf.PhaseOptions(timeout_s=900)`.
+
 ### A run won't start after a safety trip
 
-Click **Clear safety trip** on the run, or run `guppi safety clear`.
+Click the red alert pill at the top of the app and **Re-arm**, or run `guppi safety clear`.
 
 ### `probable short on sas1.5`
 
@@ -191,7 +272,7 @@ proceed.
 ### `guppi: no rig at 127.0.0.1:8081`
 
 Start the bench, or set `GUPPI_HOST` / `GUPPI_PORT`. A rack on another machine
-needs `GUPPI_SCRIPTS_HOST=0.0.0.0`. See [Scripts on the rig](scripts.md).
+needs `GUPPI_SCRIPTS_HOST=0.0.0.0`. See [Bring anything into Guppi](scripts.md).
 
 ### `the rig refused this script: 'x' is already running` (or `… a device`)
 

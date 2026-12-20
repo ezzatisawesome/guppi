@@ -10,7 +10,7 @@
     "children": [
       {
         "id": "mfc1-graph-plot",
-        "type": "waveform",
+        "type": "plot",
         "read": "mfc1.mass_flow",
         "window": 60,
         "traces": {
@@ -40,22 +40,22 @@
             "type": "readout",
             "read": "mfc1.mass_flow",
             "label": "Flow",
-            "size": "lg",
-            "accent": "#E6B400"
+            "accent": "#E6B400",
+            "variant": "large"
           },
           {
             "id": "mfc1-p",
             "type": "readout",
             "read": "mfc1.pressure",
             "label": "Pressure",
-            "size": "md"
+            "variant": "medium"
           },
           {
             "id": "mfc1-t",
             "type": "readout",
             "read": "mfc1.temperature",
             "label": "Gas temp",
-            "size": "md"
+            "variant": "medium"
           }
         ]
       },

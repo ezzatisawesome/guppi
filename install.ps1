@@ -783,7 +783,7 @@ if ($Shared) {
 } else {
     Write-Host '  Only this PC can open it. For other computers too, re-run the installer with -Network.'
 }
-Write-Host '  Setup guide: https://guppidev.com/setup'
+Write-Host '  Setup guide: https://guppidev.com/docs/getting-started'
 
 } finally {
     foreach ($name in $SavedEnv.Keys) { [Environment]::SetEnvironmentVariable($name, $SavedEnv[$name], 'Process') }
