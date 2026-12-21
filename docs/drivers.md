@@ -446,6 +446,17 @@ guppi rack verify meter1
 It changes, reads back and restores every setting, with outputs off, and
 reports what the firmware lacks, rounds or ignores.
 
+A setting the unit never answers is written to `~/.guppi/unanswered.json`, and
+the rack stops asking it on that unit (the reading shows as unavailable). To
+ask again, after a firmware update or a loose cable:
+
+```
+guppi rack forget meter1 range
+```
+
+Leave the setting off to forget all of them for that device. Nothing is sent
+to the instrument; it applies the next time the device connects.
+
 ## Next steps
 
 - [Configure your rig](rig-config.md): device entries, ids and safety limits.

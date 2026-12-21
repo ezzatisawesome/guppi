@@ -391,5 +391,6 @@ Every command, with the first line of its help. `guppi <command> -h` shows its f
 | `guppi rack deps install` | Install a driver's optional dependencies (e.g. 'daq' MCC, 'labjack', 'nidaq', 'can' DroneCAN) into the rack's own Python environment. |
 | `guppi rack deps list` | Show the available driver extras. |
 | `guppi rack verify` | Walk a driver on the real instrument: read, change, read back and restore every setting (stop the rack first; --all for every device, --out-dir for reports). |
+| `guppi rack forget` | Ask again what verify saw a unit leave unanswered (nothing is sent; applies at the device's next connect). |
 | `guppi rack unlink` | Unlink this rig from the hub it follows (no account needed; history is kept there); `--force`: the same with the rack running (then stop it); `--new-id`: unlink, then start over as a new rig (for a rig linked into an account it doesn't belong in). |
 <!-- /gen:cli-commands -->
