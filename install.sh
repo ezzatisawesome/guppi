@@ -796,14 +796,19 @@ venv_stamp() {
   { cat "$1/pyproject.toml" "$1/uv.lock"; cat "$1/.python-version" 2>/dev/null || true;
     # The CLI package is COPIED into the venv at build time (hatchling
     # force-include ships guppi_cli verbatim — even in the "editable" wheel),
-    # so unlike the .pth-linked agent/rack, a code-only release makes a reused
+    # so unlike the .pth-linked agent, a code-only release makes a reused
     # venv WRONG, not just stale-stamped: v0.3.33/34 shipped a migrate fix that
     # two upgrades silently never installed. Hash the package source too;
-    # editable trees have no guppi_cli dir and keep the cheap deps-only stamp.
-    if [ -d "$1/guppi_cli" ]; then
-      find "$1/guppi_cli" -type f \( -name '*.py' -o -name '*.pyc' \) -print0 \
+    # the agent (.pth-linked) keeps the cheap deps-only stamp.
+    # The rack's wheel force-includes src/* the same way (pyproject
+    # [tool.hatch.build.targets.wheel.force-include]): a reused rack venv kept
+    # v0.33.0's devices/ under v0.33.1, and `python -m devices.verify` ran it
+    # (Condor, 2026-12-20). Hash every copied package dir.
+    for _d in "$1/guppi_cli" "$1/src"; do
+      [ -d "$_d" ] || continue
+      find "$_d" -type f \( -name '*.py' -o -name '*.pyc' \) -print0 \
         | sort -z | xargs -0 cat 2>/dev/null
-    fi
+    done
   } | sha256sum | cut -d' ' -f1 || true
 }
 if [ -d "$GUPPI_HOME/src.prev" ]; then
