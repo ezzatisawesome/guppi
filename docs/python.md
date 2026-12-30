@@ -225,7 +225,7 @@ Use the exact file name you copied (`ls` or `dir` shows it).
 |---|---|
 | `can't reach the hub at http://bench.local:8000` | Wrong name, the rig is off, or your laptop isn't on its network. Try the rig's IP address (`hostname -I` on the rig's box prints it). |
 | `can't reach the hub at http://127.0.0.1:8000` on your laptop | The rig's name is missing: `guppi.connect("bench.local")`. |
-| `several rigs … pass rig=` | Pick one: `guppi.connect("bench.local", rig="rig-…")`. |
+| `several rigs … pass rig=` | Pick one: `guppi.connect("bench.local", rig="Condor")`. |
 | `404` with a path | That path doesn't exist. List the real ones: `print(rig.signals("psu1"))`. |
 | `didn't start: …` | The test file has an error, or isn't saved on the rig. Run `guppi test check` on it. |
 | `504` on `read` | The instrument didn't answer in time. Check it's connected on the Devices page. |

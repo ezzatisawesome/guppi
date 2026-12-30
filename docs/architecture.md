@@ -34,7 +34,7 @@ Guppi Cloud is an optional hub: remote access, team sharing, share links.
 |---|---|---|
 | `GUPPI_HUB` | CLI | Hub to talk to, as `--hub` takes it. |
 | `GUPPI_TOKEN` | CLI | Login token or API key (`gk_…`), as `--token`. |
-| `GUPPI_RIG` | CLI | Default rig id for `--rig`. |
+| `GUPPI_RIG` | CLI | Default rig (name or id) for `--rig`. |
 | `GUPPI_AGENT` | CLI | Name of the AI app running the CLI; what it does is labelled with it. |
 | `GUPPI_CLOUD_HUB` | CLI | Guppi Cloud's URL (default `https://guppi-agent.fly.dev`). |
 | `GUPPI_APP_URL` | CLI | Where the links the CLI prints open. |

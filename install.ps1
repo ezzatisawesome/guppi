@@ -66,7 +66,15 @@ $Tar = Join-Path $env:SystemRoot 'System32\tar.exe'
 if (-not (Test-Path $Tar)) { $Tar = 'tar.exe' }
 $Root = Join-Path $env:LOCALAPPDATA 'Guppi'
 $Bin, $Etc, $Data = "$Root\bin", "$Root\etc", "$Root\data"
-$PgDist, $PgData = "$Root\pgsql", "$Root\data\pg"
+# PostgreSQL and Windows' tar can't take a path with letters outside ASCII, such
+# as an accented or Chinese user name (initdb died on its own folder's name).
+# There they reach this same folder by a link with a plain name (LinkPlain).
+$PlainRoot = $Root
+if ($Root -match '[^\x00-\x7F]') {
+    $PlainRoot = Join-Path $env:ProgramData ('Guppi-{0:x8}' -f [BitConverter]::ToUInt32(
+        [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($Root.ToLowerInvariant())), 0))
+}
+$PgDist, $PgData = "$PlainRoot\pgsql", "$PlainRoot\data\pg"
 $Pgrst = "$Root\postgrest"
 $RackHome = Join-Path $env:USERPROFILE '.guppi'
 # A cluster's data directory belongs to one Postgres major, so an existing
@@ -168,7 +176,8 @@ function HubAnswers {
 # known by where they run from: Windows won't replace or delete a file that one
 # has open. Anything else on the machine is not ours to stop.
 function OwnProcesses {
-    @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$Root\", [StringComparison]::OrdinalIgnoreCase) })
+    @(Get-Process | Where-Object { $_.Path -and ($_.Path.StartsWith("$Root\", [StringComparison]::OrdinalIgnoreCase) -or
+                                                 $_.Path.StartsWith("$PlainRoot\", [StringComparison]::OrdinalIgnoreCase)) })
 }
 
 function RefuseWhileRunning([string]$then) {
@@ -230,6 +239,15 @@ function RestoreEnv([string[]]$names) {
     foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name, $SavedEnv[$name], 'Process') }
 }
 
+# The plain-named way into $Root (see $PlainRoot): a junction, which needs no
+# administrator. Removing it never touches what it points to.
+function UnlinkPlain { if ($PlainRoot -ne $Root -and (Test-Path $PlainRoot)) { [IO.Directory]::Delete($PlainRoot) } }
+function LinkPlain {
+    if ($PlainRoot -eq $Root) { return }
+    UnlinkPlain
+    New-Item -ItemType Junction -Path $PlainRoot -Target $Root | Out-Null
+}
+
 # Rename a folder of ours, waiting out a moment's lock: Windows refuses while
 # any program has a file open inside it, and an antivirus scan of a fresh tree
 # or Explorer showing it is enough. Fails with what to close, not a raw
@@ -279,6 +297,13 @@ function RunHushed([string]$exe, [string[]]$argv, [string]$what) {
         $out | ForEach-Object { Write-Host "   $_" }
         Fail "$what failed (exit $LASTEXITCODE)"
     }
+}
+
+# Unpack $Tmp\$name into $dir. Relative where it can be: tar can't take a
+# $Tmp with letters outside ASCII (see $PlainRoot).
+function Untar([string]$name, [string]$dir, [string]$what, [string[]]$more = @()) {
+    Push-Location $Tmp
+    try { Run $Tar (@('-xzf', $name, '-C', $dir) + $more) "extracting $what" } finally { Pop-Location }
 }
 
 # A native command that leaves a server running (pg_ctl start), run without
@@ -361,7 +386,7 @@ if ($Cli -or $env:GUPPI_CLI -eq '1') {
             VerifyRelease "$Tmp\guppi-src.tar.gz" 'guppi-src.tar.gz'
         }
         New-Item -ItemType Directory "$Tmp\src" | Out-Null
-        Run $Tar @('-xzf', "$Tmp\guppi-src.tar.gz", '-C', "$Tmp\src", '--strip-components=1') 'extracting the release'
+        Untar 'guppi-src.tar.gz' 'src' 'the release' '--strip-components=1'
         Step 'the guppi CLI'
         UseWindowsProxyForUv
         # With the [preview] extra (guppi preview --png); without it if that can't install here.
@@ -403,6 +428,7 @@ if ($Uninstall) {
     if ($stuck) {
         Fail "couldn't delete $(($stuck | ForEach-Object { "$Root\$_" }) -join ', '): close whatever has files open there, then uninstall again."
     }
+    UnlinkPlain
     UserPath $Bin $false
     if (-not $Purge) {
         Write-Host 'Uninstalled.'
@@ -450,6 +476,7 @@ foreach ($line in @(PortsInUse @{ $RackPort = 'the rack' })) {
 }
 
 New-Item -ItemType Directory -Force $Root, $Bin, $Pgrst, $Etc, $Data, "$Data\artifacts", $RackHome | Out-Null
+LinkPlain
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ("guppi-install-" + [guid]::NewGuid())
 New-Item -ItemType Directory $Tmp | Out-Null
 try {
@@ -498,8 +525,11 @@ if ($upgrading) {
     }
 }
 New-Item -ItemType Directory -Force "$Root\src", "$Root\ui" | Out-Null
-Run $Tar @('-xzf', "$Tmp\guppi-src.tar.gz", '-C', "$Root\src", '--strip-components=1') 'extracting the release'
-if ($UiTarball) { Run $Tar @('-xzf', $UiTarball, '-C', "$Root\ui") 'extracting the UI' }
+Untar 'guppi-src.tar.gz' "$PlainRoot\src" 'the release' '--strip-components=1'
+if ($UiTarball) {
+    if ($UiTarball -ne "$Tmp\guppi-ui-local.tar.gz") { Copy-Item $UiTarball "$Tmp\guppi-ui-local.tar.gz" }
+    Untar 'guppi-ui-local.tar.gz' "$PlainRoot\ui" 'the UI'
+}
 $Agent, $Cli, $Rack = "$Root\src\packages\agent", "$Root\src\packages\cli", "$Root\src\packages\rack"
 
 # ── 2. Tools: uv, nats-server, PostgREST ─────────────────────────────────────
@@ -572,18 +602,19 @@ if (Test-Path $secretFile) {
 }
 
 if (-not (Test-Path "$PgData\PG_VERSION")) {
-    $pw = "$Tmp\pw"
+    $pw = "$PlainRoot\etc\pw"
     WriteText $pw $secret.postgres  # not Set-Content -NoNewline: on 5.1 that wrote no file at all
-    RunHushed "$PgBin\initdb.exe" @('-D', $PgData, '-U', 'postgres', "--pwfile=$pw", '-E', 'UTF8',
-                                    '--no-locale', '--auth=scram-sha-256') 'creating the database cluster'
-    Remove-Item $pw
+    try {
+        RunHushed "$PgBin\initdb.exe" @('-D', $PgData, '-U', 'postgres', "--pwfile=$pw", '-E', 'UTF8',
+                                        '--no-locale', '--auth=scram-sha-256') 'creating the database cluster'
+    } finally { Remove-Item $pw }
     Add-Content -Encoding ascii "$PgData\postgresql.conf" @"
 
 # Guppi: this machine only, on its own port.
 listen_addresses = '127.0.0.1'
 port = $PgPort
 "@
-    Note "created the cluster in $PgData"
+    Note "created the cluster in $Data\pg"
 }
 
 # ── 4. Python environments ───────────────────────────────────────────────────
@@ -608,7 +639,7 @@ RestoreEnv 'HTTP_PROXY', 'HTTPS_PROXY'  # the hub, started at step 7, gets the s
 # ── 5. Database: roles, schema ───────────────────────────────────────────────
 Step '5/7 Database'
 $env:PGPASSWORD = $secret.postgres
-RunDetached "$PgBin\pg_ctl.exe" @('-D', $PgData, '-l', "$Data\pg-install.log", '-w', '-s', 'start') "starting PostgreSQL (its log: $Data\pg-install.log)"
+RunDetached "$PgBin\pg_ctl.exe" @('-D', $PgData, '-l', "$PlainRoot\data\pg-install.log", '-w', '-s', 'start') "starting PostgreSQL (its log: $Data\pg-install.log)"
 try {
     $psql = @('-h', '127.0.0.1', '-p', "$PgPort", '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-qAt')
     $hasDb = & "$PgBin\psql.exe" @psql -d postgres -c "SELECT 1 FROM pg_database WHERE datname='guppi'"
@@ -618,8 +649,8 @@ try {
         Run "$PgBin\psql.exe" ($psql + @('-d', 'postgres', '-c', 'CREATE DATABASE guppi OWNER guppi')) 'creating the database'
     }
     $env:PGOPTIONS = '-c client_min_messages=warning'
-    Run "$PgBin\psql.exe" ($psql + @('-d', 'guppi', '-f', "$Agent\infrastructure\schema\core.sql",
-                                     '-f', "$Agent\infrastructure\schema\local.sql")) 'applying the schema'
+    $schema = "$PlainRoot\src\packages\agent\infrastructure\schema"
+    Run "$PgBin\psql.exe" ($psql + @('-d', 'guppi', '-f', "$schema\core.sql", '-f', "$schema\local.sql")) 'applying the schema'
     Remove-Item Env:\PGOPTIONS
     Run "$PgBin\psql.exe" ($psql + @('-d', 'guppi', '-c', @"
 ALTER DATABASE guppi SET synchronous_commit = off;

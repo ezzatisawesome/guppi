@@ -102,7 +102,7 @@ Every tool but `list_rigs` takes an optional rig; without one it uses your defau
 | `list_files` | looks | Workspace files: dashboards/*.json, data-views/*.json, docs/*.md (procedures, SOPs, reports), tests/*.py (test scripts) and projects/ (the folder tree). |
 | `read_file` | looks | A workspace file's contents (a page's JSON, a doc's markdown, a test's Python). |
 | `check_page` | looks | Check a dashboard or data view without saving it: its shape, every signal it binds against the rig's catalog, and the design rules. |
-| `preview_dashboard` | looks | Draw a dashboard the way the app lays it out, as a PNG (or a text wireframe where the drawing engine isn't installed): a saved one by `path`, or `content` before saving. |
+| `preview_page` | looks | Draw a dashboard or a data view the way the app lays it out, as a PNG: a saved one by `path`, or `content` before saving. |
 | `write_file` | edits | Create or replace one workspace file: a dashboard (dashboards/<Name>.json), a data view (data-views/<name>.json), a doc (docs/<name>.md: an SOP, a test plan, a report), or a test script (tests/<name>.py). |
 | `delete_file` | deletes | Delete one workspace file. |
 | `file_refs` | looks | What in the workspace uses a page: docs whose plots show it and folders that list it. |

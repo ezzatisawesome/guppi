@@ -124,7 +124,7 @@ first; `--force` skips the question.
 
 ## Run a test
 
-All take `--rig R` (default: `GUPPI_RIG`, or the only paired rig).
+All take `--rig R`, a name or an id (default: `GUPPI_RIG`, or the only paired rig).
 
 | Command | What it does |
 | --- | --- |
@@ -203,10 +203,10 @@ guppi pull ws && guppi push ws --check && guppi push ws
 | --- | --- |
 | `guppi ls [prefix] [--refs FILE]` | List files. `--refs`: the docs and folders that use a file. |
 | `guppi cat <path>` / `guppi rm <path>` | Print or delete a file. |
-| `guppi put <local\|-> [path] [--check]` | Upload one file. |
+| `guppi put <local\|-> [path] [--check] [--folder PATH]` | Upload one file, and file it in a folder. Says so when it is in none. |
 | `guppi pull [dir]` | Download the workspace. |
-| `guppi push [dir] [--check] [--force] [--no-validate] [--no-lint]` | Upload the files you changed. `--force` overwrites edits made in the app since you pulled. |
-| `guppi preview <file\|-\|path> [--png] [-o out.png] [--live \| --values FILE]` | Draw a dashboard's layout to see it before pushing. See below. |
+| `guppi push [dir] [--check] [--folder PATH] [--force] [--no-validate] [--no-lint]` | Upload the files you changed. `--folder` files the new ones. `--force` overwrites edits made in the app since you pulled. |
+| `guppi preview <file\|-\|path> [--png] [-o out.png] [--live \| --run ID \| --values FILE]` | Draw a dashboard, a data view with its recorded data, or a doc's plots, to see it before pushing. See below. |
 | `guppi image <file>` | Store an image for a doc and print the markdown that shows it. |
 
 Checking before you push:
@@ -220,8 +220,10 @@ Checking before you push:
 
 `guppi preview`: `--png` needs the preview extra. Without it, the text layout
 prints, with the command that installs it (a release install: `guppi update`).
-Not on Linux ARM. `--live` fills in the rig's values; `--values` takes JSON like
-`{"psu1.1.output": true}`.
+Not on Linux ARM. `--live` fills in the rig's values; `--run ID` draws a dashboard as it stood in
+a past run, graphs included; `--values` takes JSON like
+`{"psu1.1.output": true}`. A data view is always a PNG, and the command names
+traces with no data, traces that never move and windows that are mostly idle.
 
 ### Query a PCB from the terminal
 
@@ -252,7 +254,8 @@ What it can do: [MCP tools](mcp-tools.md).
 
 `guppi skills install [--dir DIR]` copies Guppi's skills (instructions AI apps
 read) into `~/.claude/skills`; `guppi skills ls` lists them, `guppi skills update`
-refreshes them.
+refreshes them. A newer `guppi` also refreshes the copies it installed the next
+time it runs, except ones you edited.
 
 ## Create an API key
 

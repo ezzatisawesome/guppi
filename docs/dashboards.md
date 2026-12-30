@@ -94,6 +94,7 @@ you flip it:
 - switch (the default): one click.
 - `rocker`: two buttons, one for on and one for off.
 - `guarded`: lift a cover, then switch.
+- `chip`: a small button with its label on it, filled while on.
 
 `read` is the on/off state and `write` is the command that sets it:
 
@@ -157,7 +158,7 @@ Containers hold other blocks in `children`:
 |---|---|
 | `canvas` | blocks on a grid you can pan: the page itself, or the drawing in a P&ID panel |
 | `panel` | blocks in a box with a title. `fill` sets its background colour. |
-| `row` | blocks side by side |
+| `row` | blocks side by side; `variant`: `pair` (a reading and its control on one line) or `chips` (many small on/off buttons under one label) |
 | `stack` | blocks one above the other (Column in the app) |
 | `grid` | blocks in 2, 3 or 4 columns |
 | `tabs` | panels as tabs, one shown at a time |

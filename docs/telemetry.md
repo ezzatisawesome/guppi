@@ -27,7 +27,8 @@ last week's run beside today's.
 
 Stretches striped and marked **Not recorded** are times nothing was saved.
 Guppi shows every reading live, but keeps it only while you record or a test
-runs.
+runs. A live view still opens with the last 5 minutes, which the rig holds in
+memory.
 
 ## Record and look back
 
@@ -103,6 +104,8 @@ header for the **Runs** panel and to answer a test's questions.
   (`guppi runs set ID result=pass`), edits its times (**Reset times to
   recorded** undoes that) or deletes it. Deleting a recording keeps the
   readings.
+- Open a run's numbers in Excel: its ⋯ menu ▸ **Download CSV**. Readings taken within
+  50 ms of each other share a row, at the first one's time.
 - Start and stop recording from a [button](sequences.md): `rig.record(true)`.
 - Load recorded readings into Python:
   [`rig.history`](python.md#6-save-readings-to-a-spreadsheet).

@@ -11,7 +11,7 @@ guppi upload run3.csv
 ```
 
 It goes into the rig the CLI uses (the only one, or the one picked in
-`guppi rigs`); `--rig ID` names another. Each column becomes a signal such as `run3.voltage`; `--device` replaces the
+`guppi rigs`); `--rig` names another. Each column becomes a signal such as `run3.voltage`; `--device` replaces the
 file-name prefix. `--recording` also adds a recording, a named span on the
 rig's timeline (`--name` names it). A file stores whole or not at all; re-uploading the same bytes does
 nothing. To undo:

@@ -43,7 +43,7 @@ test = htf.Test(check_rail)
 | `rig.send(path, **params)` | Run an instrument command: `rig.send("scope1.arm")`. |
 | `rig.wait_for(path, *, equals=None, above=None, below=None, at_least=None, until=None, timeout_s=10.0, reason=None)` | Wait for a new reading of `path` that meets every condition given, and return it. |
 | `rig.note(text, t=None)` | Add a note to the rig's timeline, now or at time `t`, and return that time. |
-| `rig.hold(seconds, paths=None, every_s=1.0)` | Wait `seconds`, reading `paths` every `every_s`; returns the samples. |
+| `rig.hold(seconds, paths=None, every_s=1.0, each=None)` | Wait `seconds`, reading `paths` every `every_s`; returns the samples. |
 
 ### Use your instruments
 
